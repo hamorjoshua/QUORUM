@@ -1,0 +1,22 @@
+{
+  "name": "quorum",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "node scripts/assets.mjs && vite",
+    "check": "tsc --noEmit",
+    "test": "node --test",
+    "build": "npm run check && node scripts/assets.mjs && vite build && node scripts/check-icons.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "pngjs": "7.0.0"
+  }
+}

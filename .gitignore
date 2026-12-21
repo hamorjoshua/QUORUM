@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/launch/
+public/icon-192.png
+public/maskable-512.png
+public/apple-touch-icon.png
+.DS_Store
