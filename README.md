@@ -4,11 +4,15 @@
 
 ## Play the first council
 
-Pick two contenders to preview the votes, then select **Hold ballot**. The longest-serving councillor votes before retiring. The winner takes that seat and must back the rival they defeated whenever that rival runs again. A favor overrides an ordinary preference.
+Tap two cards in your hand or drag them onto the ballot. To change a nomination, tap a played card, drag it back, or drop a replacement on its spot. **Undo** removes the latest nomination first, even if you started on the right.
+
+Hold a card to read it up close, or press **I** with the card focused. Tap a councillor to inspect their preference and any vote they owe. A red seal marks a favor. When both nominees are out, each councillor shows their projected vote and the reason.
+
+Select **Hold ballot** to commit. The longest-serving councillor votes before retiring. The winner takes that seat and must back the rival they defeated whenever that rival runs again. A favor overrides an ordinary preference.
 
 A councillor abstains when their preference cannot separate the candidates. The older candidate wins a tied tally. After five appointments the last contender faces Elena in the automatic sixth ballot. Use **Ledger** to review the elections and **Undo** to try another route.
 
-This first build contains one fixed council. Restart restores the same twelve people. Completed ballots and unfinished selections save locally on the device.
+This first build contains one fixed council. Restart restores the same twelve people. Completed ballots and unfinished selections save locally on the device. A new game deals the cards face up. Resuming a saved ballot skips the deal. The system’s reduced motion setting skips the card animations.
 
 ## Run locally
 

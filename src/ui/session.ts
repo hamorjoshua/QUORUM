@@ -2,14 +2,14 @@ import { replay, type Pair } from '../engine/index.ts'
 
 const key = 'quorum:play:v1'
 
-export type Session = { history: Pair[]; selection: string[] }
+export type Session = { history: Pair[]; selection: string[]; rightFirst?: boolean }
 
 export function load(): Session {
   const empty = { history: [], selection: [] }
   try {
     const raw = localStorage.getItem(key)
     if (!raw) return empty
-    const { history, selection } = JSON.parse(raw)
+    const { history, selection, rightFirst } = JSON.parse(raw)
     if (
       !Array.isArray(history) ||
       history.length > 5 ||
@@ -24,7 +24,9 @@ export function load(): Session {
       !selection.every((name) => pool.some((p) => p.name === name))
     )
       return { history, selection: [] }
-    return { history, selection }
+    return rightFirst === true && selection.length
+      ? { history, selection, rightFirst }
+      : { history, selection }
   } catch {
     return empty
   }
