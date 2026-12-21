@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <div class="nav">
+          <img src="./icon-192.png" width="48" height="48" alt="" />
+          <h1>The Sixth Ballot</h1>
+          <button data-action="ledger" aria-label="Ledger" title="Ledger">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v18m3-13h5m-5 4h4" />
+            </svg>
+          </button>
+          <button data-action="help" aria-label="How to play" title="How to play">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9 9a3 3 0 1 1 4.2 2.75c-.9.42-1.2 1-1.2 2M12 17h.01" />
+            </svg>
+          </button>
+          <button data-action="restart" aria-label="Restart" title="Restart">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <main>
+        <div id="top"></div>
+        <section id="board" aria-label="Council"></section>
+        <section id="bottom" aria-label="Nominations" tabindex="-1"></section>
+      </main>
+    </div>
+    <dialog aria-labelledby="dialog-title">
+      <div class="line">
+        <h2 id="dialog-title"></h2>
+        <button aria-label="Close" data-action="close" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
+        </button>
+      </div>
+      <article></article>
+    </dialog>
+    <p id="temporary" role="status" hidden>Storage unavailable. This session is temporary.</p>
+    <aside id="game-update" hidden>
+      <span role="status">A new version is ready</span><button>Load update</button>
+    </aside>
+    <script type="module" src="/src/ui/game.ts"></script>
+  </body>
+</html>
