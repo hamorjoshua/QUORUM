@@ -171,6 +171,38 @@ button:not(.piece):enabled:active {
   gap: 10px;
   text-align: left;
 }
+.objective {
+  display: block;
+  font: 600 clamp(14px, 4.2vw, 19px)/1.15 var(--serif);
+  letter-spacing: -0.02em;
+}
+.grade {
+  display: inline-block;
+  vertical-align: 1px;
+  margin-left: 3px;
+  padding: 2px 7px;
+  font:
+    800 clamp(10px, 2.85vw, 12px)/1.1 Body,
+    sans-serif;
+  letter-spacing: 0.015em;
+  background: linear-gradient(#ffeab0, var(--gold));
+  color: #113836;
+  clip-path: polygon(0 50%, 4px 0, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, 4px 100%);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+@container (max-width: 479px) {
+  .objective .context {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
 .patron .portrait {
   width: clamp(35px, 5.9cqh, 54px);
   aspect-ratio: 1;
@@ -366,6 +398,84 @@ dialog:has(.enlarged) button {
 .notes p {
   margin-top: 5px;
 }
+.notes strong {
+  font: 610 1.18rem/1.2 var(--serif);
+  color: var(--gold);
+}
+.roster label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 9px;
+  min-height: 44px;
+  border-bottom: 1px solid #d4bf9580;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.roster label:has(:checked) {
+  color: var(--ivory);
+  background: #10423d;
+  border-color: transparent;
+  border-radius: 6px;
+}
+.roster input {
+  appearance: none;
+  margin: 0;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #a68453;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.roster input:checked {
+  border-color: var(--gold);
+  background: var(--gold);
+  box-shadow: inset 0 0 0 3px #10423d;
+}
+.roster input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  color: inherit;
+}
+.nav button:focus-visible,
+dialog:has(.roster) .line button:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: -5px;
+  border-radius: 50%;
+}
+.roster .portrait {
+  width: clamp(32px, 5dvh, 42px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--brass);
+}
+.roster strong {
+  margin-right: auto;
+  font: 590 1.12rem var(--serif);
+}
+.stars {
+  font-size: 1rem;
+  color: var(--wine);
+  white-space: nowrap;
+}
+.roster :checked ~ .stars {
+  color: var(--gold);
+}
+.stars span {
+  opacity: 0.22;
+}
+.notice {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.confirm button {
+  flex: 1;
+  padding-inline: 4px;
+}
+.confirm .primary {
+  margin: 0;
+}
 #game-update,
 #temporary {
   background: var(--bar);
@@ -377,6 +487,29 @@ dialog:has(.enlarged) button {
   background: var(--ivory);
 }
 @media (max-width: 359px) {
+  .patron {
+    gap: 7px;
+  }
+  .patron .portrait {
+    max-width: 35px;
+  }
+  .progress div {
+    gap: 7px;
+  }
+  .roster label {
+    padding-inline: 4px;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+  .roster strong {
+    font-size: 1rem;
+  }
+  .stars {
+    font-size: 0.84rem;
+  }
+  .confirm button {
+    font-size: 0.89rem;
+  }
   .nav img {
     width: 32px;
     height: 32px;

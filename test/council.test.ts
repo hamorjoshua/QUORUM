@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { difficulty, totalRoutes, winningRoutes } from '../src/engine/difficulty.ts'
 import { candidates, preview, replay, type Pair } from '../src/engine/index.ts'
 
 test('the senior member votes before retiring and a favor overrides preference on a later ballot', () => {
@@ -34,15 +35,21 @@ test('the same five councillors can elect a different Doge', () => {
   assert.equal(b.final?.winner, b.patron)
 })
 
-const winningRoutes = {
-  Elena: 331,
-  Lorenzo: 166,
-  Beatrice: 537,
-  Marco: 80,
-  Agnese: 260,
-  Vittore: 85,
-  Sofia: 702,
-}
+test('the difficulty scale groups candidates by the number of winning routes', () => {
+  assert.equal(totalRoutes, 2700)
+  assert.deepEqual(
+    candidates.map(({ name }) => [name, difficulty(name).label, difficulty(name).level]),
+    [
+      ['Elena', 'Standard', 2],
+      ['Lorenzo', 'Hard', 3],
+      ['Beatrice', 'Easy', 1],
+      ['Marco', 'Expert', 4],
+      ['Agnese', 'Standard', 2],
+      ['Vittore', 'Expert', 4],
+      ['Sofia', 'Easy', 1],
+    ],
+  )
+})
 
 for (const candidate of candidates) {
   test(`${candidate.name} can win and lose across all 2,700 appointment sequences`, () => {
@@ -74,7 +81,7 @@ for (const candidate of candidates) {
       }
     }
     walk([])
-    assert.equal(wins + losses, 2700)
+    assert.equal(wins + losses, totalRoutes)
     assert.equal(wins, winningRoutes[candidate.name])
     assert(wins > 0 && losses > 0)
   })
