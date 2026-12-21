@@ -43,6 +43,7 @@ body {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  padding-bottom: 0;
   background: var(--bar);
 }
 header {
@@ -54,6 +55,9 @@ main {
   --felt: #103e39;
   flex: 1;
   min-height: 0;
+  /* Extend the felt to the edge. Only reserve the safe area beyond the hand's own padding. */
+  --hand-gap: clamp(8px, 1.6dvh, 22px);
+  padding-bottom: max(0px, var(--b) - var(--hand-gap));
   overflow: auto;
   container-type: size;
   background:
@@ -149,7 +153,7 @@ button:not(.piece):enabled:active {
 }
 #bottom {
   outline: none;
-  padding-bottom: clamp(9px, 2cqh, 22px);
+  padding-bottom: var(--hand-gap);
 }
 #top,
 .line {
@@ -488,9 +492,6 @@ dialog:has(.enlarged) button {
   }
   .actions .primary {
     padding: 4px 8px;
-  }
-  #bottom {
-    padding-bottom: 8px;
   }
 }
 @media (hover: hover) {
