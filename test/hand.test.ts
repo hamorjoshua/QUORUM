@@ -4,11 +4,11 @@ import { nominate, slots } from '../src/ui/hand.ts'
 import type { Session } from '../src/ui/session.ts'
 
 function empty(): Session {
-  return { history: [], selection: [] }
+  return { candidate: 'Elena', history: [], selection: [] }
 }
 
 test('old saves fill the ballot from left to right', () => {
-  const state = { history: [], selection: ['Agnese'] }
+  const state = { ...empty(), selection: ['Agnese'] }
   assert.deepEqual(slots(state), ['Agnese', undefined])
   nominate(state, 'Sofia')
   assert.deepEqual(slots(state), ['Agnese', 'Sofia'])
