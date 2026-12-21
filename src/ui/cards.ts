@@ -1,7 +1,7 @@
 import type { Person, Politician, Seat } from '../engine/index.ts'
 
-// The portrait sheet reads across four columns and down three rows.
-const portraits = [
+// Each sheet reads across four columns and down three rows.
+export const portraits = [
   'Lorenzo',
   'Beatrice',
   'Marco',
@@ -14,6 +14,18 @@ const portraits = [
   'Bianca',
   'Matteo',
   'Elena',
+  'Nico',
+  'Lucia',
+  'Aldo',
+  'Marta',
+  'Tomaso',
+  'Giulia',
+  'Ruggero',
+  'Irene',
+  'Paolo',
+  'Livia',
+  'Bruno',
+  'Chiara',
 ]
 
 const symbols = {
@@ -26,7 +38,8 @@ const symbols = {
 
 export function portrait(person: Person) {
   const i = portraits.indexOf(person.name)
-  return `<span class="portrait" style="background-position:${((i % 4) * 100) / 3}% ${Math.floor(i / 4) * 50}%"></span>`
+  const row = Math.floor((i % 12) / 4)
+  return `<span class="portrait${i >= 12 ? ' venetian' : ''}" style="background-position:${((i % 4) * 100) / 3}% ${row * 50}%"></span>`
 }
 
 export function preference(person: Politician) {
@@ -39,6 +52,14 @@ export function preference(person: Politician) {
       return 'the district with fewer seats'
     case 'Rarer trade':
       return 'the trade with fewer seats'
+    case 'Closest age':
+      return `the nominee closest to ${person.age} years old`
+    case 'Home district':
+      return `nominees from ${person.district}, their own district`
+    case 'More favors':
+      return 'the nominee owed more votes by the current council'
+    case 'Fewer favors':
+      return 'the nominee owed fewer votes by the current council'
     default:
       return person.favors.toLowerCase()
   }
@@ -62,8 +83,7 @@ function face(p: Person, caption: string, reason?: string) {
 }
 
 export function contender(p: Politician, played: boolean, angle: number, fan = angle) {
-  const leans =
-    p.favors === 'Smaller district' ? 'Smaller district' : 'Favors ' + p.favors.toLowerCase()
+  const leans = p.favors.includes(' ') ? p.favors : 'Favors ' + p.favors.toLowerCase()
   return `<button class="piece card" data-person="${p.name}" data-pick="${p.name}" style="--tilt:${angle}deg;--fan:${fan}deg"
     aria-label="${about(p)}. Favors ${preference(p)}. ${played ? 'Return to hand' : 'Nominate'}."
     aria-pressed="${played}" aria-describedby="handling">${face(p, leans)}</button>`
@@ -76,8 +96,14 @@ export function councillor(
   side: number,
 ) {
   const voting = choice !== undefined
-  const caption = voting ? choice || 'Abstains' : debt ? 'Owes ' + debt : p.favors
-  const reason = voting ? (debt && debt === choice ? 'Favor owed' : p.favors) : undefined
+  const rule =
+    p.favors === 'Home district'
+      ? p.district
+      : p.favors === 'Closest age'
+        ? `Near ${p.age}`
+        : p.favors
+  const caption = voting ? choice || 'Abstains' : debt ? 'Owes ' + debt : rule
+  const reason = voting ? (debt && debt === choice ? 'Favor owed' : rule) : undefined
   const owes = debt ? `Owes ${debt} a vote. ` : ''
   const label = voting ? `${choice ? 'Votes for ' + choice : 'Abstains'}. ` : ''
   return `<button class="piece seat" data-person="${p.name}" data-inspect="${p.name}" data-vote="${side}"

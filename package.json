@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node scripts/assets.mjs && vite",
     "check": "tsc --noEmit",
+    "deals": "node scripts/deals.ts",
     "test": "node --test",
     "build": "npm run check && node scripts/assets.mjs && vite build && node scripts/check-icons.mjs",
     "preview": "vite preview"

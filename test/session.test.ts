@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { candidates } from '../src/engine/index.ts'
-import { load, newGame, save } from '../src/ui/session.ts'
+import { candidates, opening } from '../src/engine/index.ts'
+import { catalog } from '../src/engine/catalog.ts'
+import { dealFor, load, newGame, save } from '../src/ui/session.ts'
 
 test('the first draw covers everyone and subsequent draws exclude only the current candidate', () => {
   const names = candidates.map((p) => p.name)
@@ -11,6 +12,23 @@ test('the first draw covers everyone and subsequent draws exclude only the curre
       (_, i) => newGame(previous, () => (i + 0.5) / eligible.length).candidate,
     )
     assert.deepEqual(draws, eligible)
+  }
+})
+
+test('a fresh hand for a chosen candidate excludes only the previous deal', () => {
+  for (const { name } of candidates) {
+    const seeds = catalog[name].map(([seed]) => seed)
+    for (const previous of [undefined, ...seeds]) {
+      const eligible = seeds.filter((seed) => seed !== previous)
+      const draws = eligible.map((_, i) =>
+        dealFor(name, previous, () => (i + 0.5) / eligible.length),
+      )
+      assert.deepEqual(
+        draws.map((d) => d.seed),
+        eligible,
+      )
+      assert(draws.every((d) => d.candidate === name && !d.history.length && !d.selection.length))
+    }
   }
 })
 
@@ -33,11 +51,19 @@ test('restore legacy games as Elena and replay new saves against the right hand'
 
   const legacy = { history: [['Vittore', 'Sofia']], selection: ['Agnese'], rightFirst: true }
   raw = JSON.stringify(legacy)
-  assert.deepEqual(load(), { ...legacy, candidate: 'Elena' })
+  assert.deepEqual(load(), { ...legacy, candidate: 'Elena', seed: 0 })
 
   const fresh = newGame('Elena')
   assert(save(fresh))
   assert.deepEqual(load(), fresh)
+
+  const hand = dealFor('Irene')
+  const [a, b] = opening(hand.candidate, hand.seed).pool
+  hand.history.push([a!.name, b!.name])
+  assert(save(hand))
+  assert.deepEqual(load(), hand)
+  raw = JSON.stringify({ ...hand, seed: -1 })
+  assert.deepEqual(load().history, [])
 
   const current = {
     candidate: 'Sofia',
@@ -46,9 +72,9 @@ test('restore legacy games as Elena and replay new saves against the right hand'
     rightFirst: true,
   } as const
   raw = JSON.stringify(current)
-  assert.deepEqual(load(), current)
+  assert.deepEqual(load(), { ...current, seed: 0 })
   raw = JSON.stringify({ ...current, selection: ['Sofia'] })
-  assert.deepEqual(load(), { candidate: 'Sofia', history: current.history, selection: [] })
+  assert.deepEqual(load(), { candidate: 'Sofia', seed: 0, history: current.history, selection: [] })
   raw = JSON.stringify({ ...current, candidate: 'Unknown' })
   const recovered = load()
   assert(candidates.some((p) => p.name === recovered.candidate))

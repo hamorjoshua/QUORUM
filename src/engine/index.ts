@@ -1,7 +1,17 @@
 // Seats are ordered by tenure.
 type District = 'Harbor' | 'Arsenal' | 'Cathedral'
 type Trade = 'Merchant' | 'Judge' | 'Captain' | 'Physician'
-type Preference = 'Merchants' | 'Judges' | 'Older' | 'Younger' | 'Rarer trade' | 'Smaller district'
+type Preference =
+  | 'Merchants'
+  | 'Judges'
+  | 'Older'
+  | 'Younger'
+  | 'Rarer trade'
+  | 'Smaller district'
+  | 'Closest age'
+  | 'Home district'
+  | 'More favors'
+  | 'Fewer favors'
 
 export type Person = {
   name: string
@@ -13,7 +23,8 @@ export type Politician = Person & { favors: Preference }
 export type Seat = Politician & { owes?: string }
 export type Pair = readonly [string, string]
 
-const council: Seat[] = [
+// Keep both lists in order. Saved deals use their positions.
+export const councillors: readonly Seat[] = [
   { name: 'Pietro', age: 67, trade: 'Judge', district: 'Cathedral', favors: 'Older' },
   { name: 'Daria', age: 46, trade: 'Merchant', district: 'Arsenal', favors: 'Judges' },
   { name: 'Silvio', age: 61, trade: 'Captain', district: 'Harbor', favors: 'Younger' },
@@ -25,8 +36,11 @@ const council: Seat[] = [
     favors: 'Smaller district',
   },
   { name: 'Matteo', age: 43, trade: 'Judge', district: 'Arsenal', favors: 'Merchants' },
+  { name: 'Livia', age: 64, trade: 'Physician', district: 'Cathedral', favors: 'Closest age' },
+  { name: 'Bruno', age: 56, trade: 'Captain', district: 'Harbor', favors: 'Fewer favors' },
+  { name: 'Chiara', age: 42, trade: 'Merchant', district: 'Arsenal', favors: 'Home district' },
 ]
-// Set one card aside for Doge. The other six form the starting hand.
+
 export const candidates = [
   { name: 'Elena', age: 52, trade: 'Merchant', district: 'Harbor', favors: 'Younger' },
   { name: 'Lorenzo', age: 57, trade: 'Merchant', district: 'Harbor', favors: 'Merchants' },
@@ -41,9 +55,22 @@ export const candidates = [
   { name: 'Agnese', age: 50, trade: 'Judge', district: 'Harbor', favors: 'Rarer trade' },
   { name: 'Vittore', age: 66, trade: 'Captain', district: 'Arsenal', favors: 'Merchants' },
   { name: 'Sofia', age: 32, trade: 'Merchant', district: 'Cathedral', favors: 'Younger' },
+  { name: 'Nico', age: 28, trade: 'Physician', district: 'Harbor', favors: 'Closest age' },
+  { name: 'Lucia', age: 35, trade: 'Captain', district: 'Cathedral', favors: 'Home district' },
+  { name: 'Aldo', age: 48, trade: 'Merchant', district: 'Arsenal', favors: 'More favors' },
+  { name: 'Marta', age: 59, trade: 'Judge', district: 'Harbor', favors: 'Fewer favors' },
+  { name: 'Tomaso', age: 54, trade: 'Captain', district: 'Harbor', favors: 'Older' },
+  { name: 'Giulia', age: 44, trade: 'Physician', district: 'Cathedral', favors: 'Closest age' },
+  { name: 'Ruggero', age: 69, trade: 'Physician', district: 'Cathedral', favors: 'Fewer favors' },
+  { name: 'Irene', age: 38, trade: 'Judge', district: 'Arsenal', favors: 'Home district' },
+  { name: 'Paolo', age: 47, trade: 'Captain', district: 'Arsenal', favors: 'More favors' },
 ] as const satisfies readonly Politician[]
 
 export type CandidateName = (typeof candidates)[number]['name']
+
+export function favorsOwed(seats: readonly Seat[], nominee: string) {
+  return seats.filter((s) => s.owes === nominee).length
+}
 
 export function vote(seat: Seat, a: Person, b: Person, seats: readonly Seat[]) {
   if (seat.owes === a.name || seat.owes === b.name) return seat.owes
@@ -61,6 +88,15 @@ export function vote(seat: Seat, a: Person, b: Person, seats: readonly Seat[]) {
         return -seats.filter((s) => s.trade === candidate.trade).length
       case 'Smaller district':
         return -seats.filter((s) => s.district === candidate.district).length
+      case 'Closest age':
+        return -Math.abs(seat.age - candidate.age)
+      case 'Home district':
+        return Number(candidate.district === seat.district)
+      case 'More favors':
+      case 'Fewer favors': {
+        const owed = favorsOwed(seats, candidate.name)
+        return seat.favors === 'More favors' ? owed : -owed
+      }
     }
   }
   const margin = rank(a) - rank(b)
@@ -82,19 +118,56 @@ export function preview(seats: Seat[], pool: Politician[], pair: Pair) {
   return tally(seats, a, b)
 }
 
-// Replaying at most five choices keeps the save small and the ledger and board in sync.
-export function replay(history: readonly Pair[], candidate: CandidateName) {
+// The same seed always deals the same councillors in retirement order and the same hand.
+export function opening(candidate: CandidateName, seed: number) {
   const patron = candidates.find((p) => p.name === candidate)
   if (!patron) throw new Error('Unknown candidate for Doge.')
-  let seats = council
-  let pool: Politician[] = candidates.filter((p) => p !== patron)
+  const pool: Politician[] = candidates.filter((p) => p !== patron)
+  const seats = [...councillors]
+  if (seed === 0) {
+    // Before variable deals, only the original seven could stand for Doge.
+    if (!candidates.slice(0, 7).includes(patron)) throw new Error('Unknown original candidate.')
+  } else {
+    let state = Math.imul(seed, 2654435761)
+    function shuffle<T>(cards: T[]) {
+      for (let i = cards.length - 1; i > 0; i--) {
+        state = (Math.imul(1664525, state) + 1013904223) >>> 0
+        const j = Math.floor((state / 2 ** 32) * (i + 1))
+        ;[cards[i], cards[j]] = [cards[j]!, cards[i]!]
+      }
+    }
+    shuffle(seats)
+    shuffle(pool)
+  }
+  return { patron, seats: seats.slice(0, 5), pool: pool.slice(0, 6) }
+}
+
+export type Board = ReturnType<typeof opening>
+
+export function appoint(board: Board, pair: Pair) {
+  const { seats, pool, patron } = board
+  const result = preview(seats, pool, pair)
+  return {
+    ballot: { ...result, retiring: seats[0]! },
+    board: {
+      patron,
+      seats: [...seats.slice(1), { ...result.winner, owes: result.loser.name }],
+      pool: pool.filter((p) => p !== result.winner),
+    },
+  }
+}
+
+export function elect({ seats, patron, pool }: Board) {
+  return pool.length === 1 ? tally(seats, patron, pool[0]!) : null
+}
+
+// Replaying at most five choices keeps the save small and the ledger and board in sync.
+export function replay(history: readonly Pair[], candidate: CandidateName, seed = 0) {
+  let board = opening(candidate, seed)
   const ballots = history.map((pair) => {
-    const result = preview(seats, pool, pair)
-    const retiring = seats[0]!
-    seats = [...seats.slice(1), { ...result.winner, owes: result.loser.name }]
-    pool = pool.filter((p) => p !== result.winner)
-    return { ...result, retiring }
+    const next = appoint(board, pair)
+    board = next.board
+    return next.ballot
   })
-  const final = pool.length === 1 ? tally(seats, patron, pool[0]!) : null
-  return { patron, seats, pool, ballots, final }
+  return { ...board, ballots, final: elect(board) }
 }

@@ -2,12 +2,20 @@ import '../frame/frame.css'
 import './style.css'
 import './cards.css'
 import { start } from '../frame/start.ts'
-import { candidates, preview, replay, type CandidateName, type Pair } from '../engine/index.ts'
-import { difficulty, totalRoutes, winningRoutes } from '../engine/difficulty.ts'
+import {
+  candidates,
+  favorsOwed,
+  preview,
+  replay,
+  type CandidateName,
+  type Pair,
+} from '../engine/index.ts'
+import { catalog } from '../engine/catalog.ts'
+import { difficulty, tiers, totalRoutes } from '../engine/difficulty.ts'
 import { contender, councillor, detail, finalist, portrait, preference } from './cards.ts'
 import { nominate, slots, type Side } from './hand.ts'
 import { capture, moveCards, handleCards, liftCard } from './motion.ts'
-import { load, newGame, save } from './session.ts'
+import { dealFor, load, newGame, save } from './session.ts'
 
 let state = load()
 const el = (selector: string) => document.querySelector<HTMLElement>(selector)!
@@ -15,20 +23,22 @@ const dialog = document.querySelector('dialog')!
 
 function rules() {
   return `<h3>Elect ${state.candidate} as Doge</h3>
-<p>The first deal picks one of seven people at random for you to back. As Chancellor, you nominate the other six for council seats. You never vote. After five appointments, the last contender faces ${state.candidate} on the sixth ballot.</p>
+<p>You back one candidate for Doge. Choose a candidate using the circular arrow or let the game pick one at random. As Chancellor, you nominate pairs from your six cards. You never vote. After five appointments, the last contender faces ${state.candidate} on the sixth ballot.</p>
 <h3>Handle the cards</h3>
 <p>Tap two cards or drag them to the ballot. Tap a nominee to take them back. Hold a card to inspect it, or press I when it has keyboard focus. Tap any councillor to see how they vote.</p>
 <h3>Read the vote</h3>
 <p>The number on a card is age. The shield marks the district. The colored band in your hand shows who that contender favors. Smaller district and rarer trade mean fewer seats on the current council.</p>
+<p>Home district means a councillor favors their own district. Closest age means the nominee nearest their own age.</p>
 <p>Choose two nominees to see all five votes. Anyone with no preference abstains. The older nominee wins a tie.</p>
 <h3>Hold the ballot</h3>
 <p>The leftmost councillor votes, then retires. The winner joins on the right. The loser returns to your hand.</p>
 <h3>Watch the seals</h3>
 <p>A red seal marks a favor. The winner must back the person they defeated whenever they run again, even against ${state.candidate}. Once both are seated, that debt no longer matters.</p>
+<p>More favors and Fewer favors count how many sitting councillors owe each nominee a vote. The councillor’s own debt always comes first.</p>
 <h3>Difficulty</h3>
-<p>Harder candidates have fewer ways to win from the opening hand. Tap your candidate’s portrait to see the count. The rating stays the same throughout the game.</p>
+<p>Each candidate has 32 hands at the same difficulty. Harder candidates have fewer ways to win. Tap your candidate’s portrait to see the count for this hand.</p>
 <h3>Play again</h3>
-<p>Progress saves on this device. Undo lets you try another route. Open Restart to retry ${state.candidate}, choose by difficulty or draw a different candidate at random.</p>`
+<p>Progress saves on this device. Undo lets you try another route. Retry repeats this deal. New hand changes the cards and council for ${state.candidate}. Random draw picks a different candidate.</p>`
 }
 
 type Result = ReturnType<typeof preview> | NonNullable<ReturnType<typeof replay>['final']>
@@ -50,7 +60,7 @@ function ledger() {
 }
 
 function table() {
-  const board = replay(state.history, state.candidate)
+  const board = replay(state.history, state.candidate, state.seed)
   const { patron, seats, pool, final } = board
   const sides = final ? [patron.name, pool[0]!.name] : slots(state)
   const [left, right] = sides
@@ -69,7 +79,7 @@ function top({ patron, ballots, final }: Board) {
   const goal = final
     ? `<span class="context">You backed </span>${patron.name}`
     : `Elect ${patron.name}<span class="context"> as Doge</span>`
-  const grade = difficulty(patron.name).label
+  const grade = difficulty(patron.name)
   return `<button data-inspect="${patron.name}" class="patron" aria-haspopup="dialog">
     ${portrait(patron)}<span><span class="objective">${goal} <span class="grade">${grade}<span class="sr-only"> difficulty</span></span></span>
     <span class="goal">${patron.trade} · ${patron.district} · ${patron.age}</span></span></button>
@@ -133,7 +143,7 @@ function hand({ patron, pool, ballots, final }: Board) {
       <p>${owed.length === 1 ? 'This councillor' : 'These councillors'} defeated ${rival} earlier and had to vote for ${rival} on the final ballot.</p>
       <div class="owed">${favors.join('')}</div>
       <div>${undo}<button data-action="reset">Retry</button>
-      <button class="primary" data-action="new">New candidate</button></div></div>`
+      <button class="primary" data-action="restart" aria-haspopup="dialog">New game</button></div></div>`
   }
   const available = pool.filter((p) => !state.selection.includes(p.name))
   const length = available.length
@@ -175,21 +185,36 @@ function open(title: string, content: string) {
   dialog.scrollTop = 0
 }
 
+function difficultyNotes(name: CandidateName) {
+  const hands = catalog[name]
+  const index = hands.findIndex(([seed]) => seed === state.seed)
+  const wins = hands[index]![1]
+  return [
+    `<strong>${difficulty(name)} · Hand ${index + 1} of ${hands.length}</strong>`,
+    `From this opening hand, ${wins} of ${totalRoutes.toLocaleString('en-US')} possible nomination sequences elect ${name}.`,
+  ]
+}
+
 function inspect(name: string) {
-  const { patron, pool, seats, result, final } = table()
+  const { patron, pool, seats, result, final, sides } = table()
   const index = seats.findIndex((s) => s.name === name)
   const seat = seats[index]
   const p = seat ?? pool.find((c) => c.name === name)
   const choice = result?.votes[index]
   const owes = seat?.owes && pool.some((x) => x.name === seat.owes) ? seat.owes : undefined
-  const lines = p
-    ? [`Favors ${preference(p)}.`]
-    : [
-        `<strong>${difficulty(patron.name).label} difficulty</strong>`,
-        `From the opening hand, ${winningRoutes[patron.name]} of ${totalRoutes.toLocaleString('en-US')} possible nomination sequences elect ${patron.name}.`,
-      ]
+  const lines = p ? [`Favors ${preference(p)}.`] : difficultyNotes(patron.name)
   if (owes) lines.push(`Owes ${owes} a vote whenever they run.`)
   if (seat && result) {
+    if (seat.favors === 'More favors' || seat.favors === 'Fewer favors') {
+      lines.push(
+        sides
+          .map((n) => {
+            const count = favorsOwed(seats, n!)
+            return `${n} is owed ${count} ${count === 1 ? 'vote' : 'votes'}.`
+          })
+          .join(' '),
+      )
+    }
     lines.push(
       choice
         ? `${final ? 'Voted' : 'Would vote'} for ${choice}${choice === owes ? ' to repay a favor' : ''}.`
@@ -212,26 +237,29 @@ function selectedCandidate(): CandidateName {
 }
 
 function chooseCandidate() {
-  const roster = [...candidates].sort((a, b) => winningRoutes[b.name] - winningRoutes[a.name])
-  const rows = roster.map((p) => {
-    const { label, level } = difficulty(p.name)
-    return `<label>
-      <input type="radio" name="candidate" value="${p.name}" ${p.name === state.candidate ? 'checked' : ''}>
-      ${portrait(p)}<strong>${p.name}</strong>
-      <span>${label}</span><span class="stars" aria-hidden="true">${'✦'.repeat(level)}<span>${'✦'.repeat(4 - level)}</span></span>
-    </label>`
+  const rows = tiers.map((tier, i) => {
+    const people = candidates.filter((p) => difficulty(p.name) === tier)
+    const choices = people.map(
+      (p) => `<label>
+      <input type="radio" name="candidate" value="${p.name}" aria-label="${p.name}, ${tier}" ${p.name === state.candidate ? 'checked' : ''}>
+      ${portrait(p)}<strong>${p.name}</strong></label>`,
+    )
+    return `<h3>${tier}<span aria-hidden="true">${'✦'.repeat(i + 1)}</span></h3>${choices.join('')}`
   })
+  const played = state.history.length || state.selection.length
   open(
     'Choose a candidate',
     `<div class="roster" role="radiogroup" aria-label="Candidates by difficulty">${rows.join('')}</div>
-    ${state.history.length || state.selection.length ? '<p class="notice">A new deal clears your ballots.</p>' : ''}
-    <div class="confirm"><button data-action="new">Random draw</button>
-    <button class="primary" data-action="reset">Retry ${state.candidate}</button></div>`,
+    ${played ? '<p class="notice">A new deal clears your ballots.</p>' : ''}
+    <div class="confirm"><button data-action="reset" ${played ? '' : 'hidden'}>Retry</button>
+    <button data-action="new">Random draw</button>
+    <button class="primary" data-action="deal">New hand</button></div>`,
   )
   el('.roster').onchange = () => {
     const selected = selectedCandidate()
-    const action = selected === state.candidate ? 'Retry' : 'Back'
-    el('dialog [data-action="reset"]').textContent = `${action} ${selected}`
+    const same = selected === state.candidate
+    el('dialog [data-action="reset"]').hidden = !same || !played
+    el('dialog [data-action="deal"]').textContent = same ? 'New hand' : `Back ${selected}`
   }
 }
 
@@ -268,10 +296,15 @@ document.addEventListener('click', (event) => {
   if (action === 'ledger') return open('Ballot ledger', ledger())
   if (action === 'close') return dialog.close()
   if (action === 'restart') return chooseCandidate()
-  if (action === 'new' || action === 'reset') {
-    const candidate = dialog.open ? selectedCandidate() : state.candidate
+  if (action === 'new' || action === 'reset' || action === 'deal') {
+    const { candidate, seed } = state
+    if (action === 'new') state = newGame(candidate)
+    else if (action === 'reset') state = { candidate, seed, history: [], selection: [] }
+    else {
+      const selected = selectedCandidate()
+      state = dealFor(selected, selected === candidate ? seed : undefined)
+    }
     dialog.close()
-    state = action === 'new' ? newGame(state.candidate) : { candidate, history: [], selection: [] }
     render('reset')
     if (event.detail === 0) el('.patron').focus({ preventScroll: true })
     return

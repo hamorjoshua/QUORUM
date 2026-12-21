@@ -4,7 +4,7 @@ import { nominate, slots } from '../src/ui/hand.ts'
 import type { Session } from '../src/ui/session.ts'
 
 function empty(): Session {
-  return { candidate: 'Elena', history: [], selection: [] }
+  return { candidate: 'Elena', seed: 0, history: [], selection: [] }
 }
 
 test('old saves fill the ballot from left to right', () => {

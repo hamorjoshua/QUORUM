@@ -402,40 +402,85 @@ dialog:has(.enlarged) button {
   font: 610 1.18rem/1.2 var(--serif);
   color: var(--gold);
 }
-.roster label {
+dialog:has(.roster) {
+  width: 420px;
+  padding: 9px clamp(11px, 4vw, 19px) 17px;
+}
+dialog:has(.roster) .line {
+  margin: 0;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 4px;
+}
+.roster h3 {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 5px 9px;
-  min-height: 44px;
-  border-bottom: 1px solid #d4bf9580;
-  font-size: 0.85rem;
+  gap: 7px;
+  margin: clamp(3px, 1.2dvh, 12px) 0 4px;
+  font:
+    800 0.75rem/1.2 Body,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--wine);
+}
+.roster h3::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #d4bf95;
+}
+.roster h3 span {
+  color: #a37632;
+  letter-spacing: 0.04em;
+  font-size: 0.9rem;
+}
+.roster label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  padding: 6px 0 5px;
+  border-radius: 7px;
   cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .roster label:has(:checked) {
   color: var(--ivory);
-  background: #10423d;
-  border-color: transparent;
-  border-radius: 6px;
+  background: linear-gradient(#1f574d, #0b3a36);
+  box-shadow:
+    inset 0 0 0 1px var(--brass),
+    inset 0 0 0 3px #0b3a36;
+}
+.roster label:has(:checked)::after {
+  content: '✓';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #0b3a36;
+  font: bold 12px/1 system-ui;
 }
 .roster input {
-  appearance: none;
+  position: absolute;
+  inset: 0;
   margin: 0;
-  width: 15px;
-  height: 15px;
-  border: 1.5px solid #a68453;
-  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
   cursor: pointer;
 }
-.roster input:checked {
-  border-color: var(--gold);
-  background: var(--gold);
-  box-shadow: inset 0 0 0 3px #10423d;
-}
-.roster input:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-  color: inherit;
+.roster label:has(:focus-visible) {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
 }
 .nav button:focus-visible,
 dialog:has(.roster) .line button:focus-visible {
@@ -444,37 +489,52 @@ dialog:has(.roster) .line button:focus-visible {
   border-radius: 50%;
 }
 .roster .portrait {
-  width: clamp(32px, 5dvh, 42px);
+  width: clamp(34px, 6.2dvh, 59px);
+  max-width: 80%;
   aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--brass);
+  box-shadow:
+    0 0 0 1.5px var(--brass),
+    0 2px 3px #37211344;
 }
 .roster strong {
-  margin-right: auto;
-  font: 590 1.12rem var(--serif);
-}
-.stars {
-  font-size: 1rem;
-  color: var(--wine);
-  white-space: nowrap;
-}
-.roster :checked ~ .stars {
-  color: var(--gold);
-}
-.stars span {
-  opacity: 0.22;
+  font: 590 clamp(0.86rem, 3.9vw, 1.06rem)/1.1 var(--serif);
+  letter-spacing: -0.02em;
 }
 .notice {
-  margin-top: 12px;
+  margin-top: 10px;
   font-size: 0.9rem;
   text-align: center;
+}
+.confirm {
+  gap: 6px;
 }
 .confirm button {
   flex: 1;
   padding-inline: 4px;
 }
+.confirm [data-action='reset'] {
+  flex: 0.55;
+}
+.confirm [data-action='new'] {
+  flex: 1.14;
+}
 .confirm .primary {
   margin: 0;
+}
+@media (max-height: 665px) {
+  .roster label {
+    padding-block: 4px;
+  }
+  .roster h3 {
+    margin-block: 3px;
+  }
+  .notice {
+    margin-top: 6px;
+  }
+  dialog .confirm {
+    margin-top: 7px;
+  }
 }
 #game-update,
 #temporary {
@@ -496,16 +556,8 @@ dialog:has(.roster) .line button:focus-visible {
   .progress div {
     gap: 7px;
   }
-  .roster label {
-    padding-inline: 4px;
-    gap: 6px;
-    font-size: 0.78rem;
-  }
   .roster strong {
-    font-size: 1rem;
-  }
-  .stars {
-    font-size: 0.84rem;
+    font-size: 0.81rem;
   }
   .confirm button {
     font-size: 0.89rem;
