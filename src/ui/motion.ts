@@ -58,14 +58,12 @@ function slide(card: HTMLElement, from: DOMRect, delay: number, order: number, d
   const dx = x - u,
     dy = y - v,
     scale = from.width / to.width
-  const height = from.height / to.height
-  // Revealing a vote changes the height of a councillor, but its top edge stays put.
-  if (!deal && Math.hypot(dx, from.top - to.top) < 1 && Math.abs(scale - 1) < 0.01) return
+  if (!deal && Math.hypot(dx, dy) < 1 && Math.abs(scale - 1) < 0.01) return
   const sign = dx > 0 ? -1 : 1
   const duration = deal ? 480 : Math.min(430, 215 + Math.hypot(dx, dy) * 0.56)
   const zIndex = 30 - order
-  const start = `translate3d(${dx}px,${dy}px,0) rotate(${deal ? -9 : 0}deg) scale(${scale},${height})`
-  const arc = `translate3d(${dx * 0.43}px,${dy * 0.43 - (deal ? 36 : 14)}px,0) rotate(${sign * (deal ? 10 : 4)}deg) scale(${0.5 + 0.55 * scale},${0.5 + 0.55 * height})`
+  const start = `translate3d(${dx}px,${dy}px,0) rotate(${deal ? -9 : 0}deg) scale(${scale})`
+  const arc = `translate3d(${dx * 0.43}px,${dy * 0.43 - (deal ? 36 : 14)}px,0) rotate(${sign * (deal ? 10 : 4)}deg) scale(${0.5 + 0.55 * scale})`
   card.animate(
     [
       { transform: start, zIndex },
@@ -88,7 +86,6 @@ function retire(old: HTMLElement, from: DOMRect) {
     left: from.left + 'px',
     top: from.top + 'px',
     width: from.width + 'px',
-    height: from.height + 'px',
   })
   document.body.append(old)
   flip(old, 0, 260, true)
@@ -109,7 +106,7 @@ export function moveCards(from: ReturnType<typeof capture>, action: string) {
   if (action === 'reset') {
     // Start the whole packet face down, then peel one card at a time from its top.
     const [x, y] = middle(rect('.mat'))
-    const width = rect('.slot').width
+    const { width, height } = rect('.slot')
     const interval = 92
     document.querySelector('.mat .actions')!.animate([{ opacity: 0 }, { opacity: 1 }], {
       delay: cards.length * interval + 155,
@@ -118,12 +115,7 @@ export function moveCards(from: ReturnType<typeof capture>, action: string) {
     })
     cards.forEach((card, i) => {
       const nudge = i * 0.65
-      const packet = new DOMRect(
-        x - width / 2 + nudge,
-        y - width * 0.71 + nudge,
-        width,
-        width * 1.42,
-      )
+      const packet = new DOMRect(x - width / 2 + nudge, y - height / 2 + nudge, width, height)
       slide(card, packet, 145 + i * interval, i, true)
     })
     return

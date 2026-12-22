@@ -1,9 +1,16 @@
+:root {
+  --card-ratio: calc(5 / 9);
+}
+.piece,
+.slot {
+  aspect-ratio: var(--card-ratio);
+}
 .seats {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  column-gap: clamp(5px, 1.6vw, 9px);
-  /* Keep the favor seal clear of the district on short, wide screens. */
-  max-width: clamp(350px, 62cqh, 492px);
+  --gap: clamp(5px, 1.6vw, 9px);
+  column-gap: var(--gap);
+  max-width: calc(clamp(260px, 50cqh, 456px) + 4 * var(--gap));
   margin: auto;
 }
 .tenure {
@@ -12,7 +19,7 @@
   gap: min(0.6vw, 4px);
   justify-content: center;
   margin-top: 4px;
-  font-size: clamp(10px, 2.85vw, 13px);
+  font-size: clamp(10px, min(2.85vw, 1.6cqh), 13px);
   line-height: 1.18;
   font-weight: 600;
   color: #e1d5bb;
@@ -39,41 +46,48 @@
 .tenure.opening {
   grid-column: 1 / -1;
 }
+#bottom {
+  /* Leave height for the ballot and two rows of cards in hand. */
+  --card-width: clamp(51px, (20.5cqh - 15px) * var(--card-ratio), min(23.5cqw, 116px));
+  --gap: clamp(26px, 9cqw, 46px);
+}
+.mat {
+  max-width: calc(2 * var(--card-width) + 166px);
+  margin-inline: auto;
+}
 .cards {
   display: flex;
+  /* Cap the row at three cards and leave room for subpixel rounding. */
+  max-width: calc(3 * var(--card-width) + 2 * var(--gap) + 1px);
+  margin-inline: auto;
+  align-items: flex-start;
   justify-content: center;
-  --gap: clamp(9px, 2.7vw, 15px);
   flex-wrap: wrap;
   gap: clamp(11px, 1.7cqh, 17px) var(--gap);
   text-align: center;
 }
 .cards[data-count='4'] {
-  max-width: min(69%, max(208px, 37cqh));
-  margin-inline: auto;
+  max-width: calc(2 * var(--card-width) + var(--gap) + 1px);
 }
 .seat {
-  --profile: clamp(102px, 18.2cqh, 156px);
-  height: var(--profile);
+  width: 100%;
+  align-self: start;
+  --vote-height: clamp(15px, 2.45cqh, 23px);
 }
+/* A projected vote sits below the card without changing its size or portrait. */
 .seat:has(.vote) {
-  height: calc(var(--profile) + clamp(11px, 2cqh, 16px));
+  margin-bottom: calc(var(--vote-height) + 4px);
 }
-.cards .card {
-  width: min(calc((100% - 2 * var(--gap)) / 3), max(96px, 16.3cqh));
-  height: clamp(107px, 20.2cqh - 16px, 190px);
-}
-.cards[data-count='4'] .card {
-  width: min(calc((100% - var(--gap)) / 2), max(96px, 16.3cqh));
+.cards .card,
+.slot {
+  width: var(--card-width);
 }
 .slot {
-  width: min(29%, max(92px, 15.2cqh));
-  height: clamp(115px, 18cqh, 186px);
   position: relative;
   flex: none;
 }
 .slot .piece {
   width: 100%;
-  height: 100%;
 }
 .empty,
 .slot.target::after {
@@ -176,7 +190,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 3.4cqw;
+  gap: 2cqw;
+  padding: 3.5cqw;
   background: linear-gradient(110deg, #ffe8b5, #fff8e4 45%, #ffedc5);
   box-shadow:
     inset 0 0 0 1px #ffe4a4,
@@ -188,7 +203,9 @@
 .picture {
   display: grid;
   place-items: center;
-  height: 57%;
+  flex: 1;
+  min-height: 0;
+  max-height: 92cqw;
   overflow: hidden;
   border-radius: 4cqw 4cqw 0 0;
   border: 1px solid #89612f;
@@ -198,18 +215,21 @@
   position: absolute;
   width: 100%;
   aspect-ratio: 1;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 34%;
+  transform: translateY(-34%);
 }
 .front strong {
-  font: 640 clamp(13px, 14.5cqw, 26px)/1.03 var(--serif);
+  font: 640 clamp(10px, 18.4cqw, 32px)/1.03 var(--serif);
   letter-spacing: -0.025em;
 }
-.trade,
-.caption {
-  font-size: clamp(9px, 9.5cqw, 17px);
+.trade {
+  font-size: clamp(8.75px, 16.5cqw, 16px);
   line-height: 1.1;
-  font-weight: 600;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+.enlarged .trade {
+  font-size: clamp(10px, 9.5cqw, 18px);
   letter-spacing: -0.04em;
 }
 .caption {
@@ -218,17 +238,19 @@
   background: var(--suit);
   color: #fff7d9;
   border-radius: 0 0 3cqw 3cqw;
-  height: 15%;
+  min-height: 2.4em;
+  text-wrap: balance;
   font-weight: 700;
-  letter-spacing: 0;
-  font-size: clamp(10px, 10.5cqw, 18px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-size: clamp(8.75px, 15cqw, 18px);
 }
 .suit,
 .age {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 21cqw;
+  width: clamp(15px, 29cqw, 48px);
   aspect-ratio: 1;
   background: var(--suit);
   border: 1px solid #f4d38d;
@@ -247,11 +269,11 @@
 .age {
   top: 3.7cqw;
   left: 3.7cqw;
-  height: 21.5cqw;
+  height: min(27cqw, 47px);
   color: var(--ink);
   background: #fff2cf;
   border-radius: 4cqw 0 5cqw 0;
-  font: 710 clamp(12px, 13.5cqw, 25px)/1 var(--serif);
+  font: 710 clamp(10px, 17.5cqw, 25px)/1 var(--serif);
 }
 .patron-face {
   position: relative;
@@ -280,66 +302,26 @@
   width: 21px;
   border-radius: 4px;
 }
-.card .trade,
-.finalist .trade {
-  font-size: clamp(10px, 10.5cqw, 18px);
-  letter-spacing: -0.01em;
-}
-.seat .front {
-  padding: 3.5cqw;
-  gap: 2px;
-}
-.seat .picture {
-  flex: 1;
-  min-height: 0;
-  max-height: 92cqw;
-}
-.seat .picture .portrait {
-  top: 34%;
-  transform: translateY(-34%);
-}
-.seat .age {
-  width: 30cqw;
-  height: 27cqw;
-  font-size: clamp(10px, 17.5cqw, 16px);
-}
-.seat .front strong {
-  font-size: clamp(11px, 18.4cqw, 19px);
-}
-.seat .trade {
-  font-size: clamp(9px, 16.5cqw, 15px);
-  line-height: 1.02;
-  font-weight: 620;
-  letter-spacing: -0.02em;
-}
-.seat .suit {
-  width: 29cqw;
-}
 .seat .caption {
-  height: auto;
-  min-height: 2.16em;
   background: #e4b24b30;
   color: #48281b;
-  line-height: 1;
   border-top: 1px solid #c3a36e;
-  font-size: clamp(9px, 15.4cqw, 14px);
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-.card .caption {
-  font-size: clamp(9.25px, 10cqw, 18px);
-  letter-spacing: -0.025em;
 }
 .vote {
+  pointer-events: auto;
   display: grid;
   align-items: center;
-  border-radius: 0 0 3cqw 3cqw;
+  position: absolute;
+  inset: calc(100% + 4px) 0 auto;
+  height: var(--vote-height);
+  border-radius: 4px;
+  border: 1px solid #dbc486;
   color: #fff8e4;
   background: var(--vote, #645340);
   font-size: clamp(9.5px, 16cqw, 16px);
   font-weight: 760;
   letter-spacing: -0.02em;
-  line-height: 1.48;
+  line-height: 1.05;
 }
 .repaying .seal {
   box-shadow:
@@ -380,8 +362,9 @@
   text-shadow: 0 1px 1px #530913;
 }
 .enlarged {
-  width: min(235px, 43dvh, 100%);
-  aspect-ratio: 0.7;
+  flex: 0 1 auto;
+  height: min(396px, 60dvh);
+  min-height: min(215px, 36dvh);
   margin: 0 auto 24px;
   cursor: pointer;
   --tilt: -2deg;
@@ -390,6 +373,9 @@
   position: fixed;
   pointer-events: none;
   z-index: 40;
+}
+.departing .vote {
+  display: none;
 }
 .held {
   z-index: 45;
@@ -414,79 +400,34 @@
 @media (min-width: 740px) {
   .seats {
     column-gap: clamp(11px, 1.3vw, 20px);
-    max-width: min(90%, clamp(460px, 81cqh, 738px));
+    max-width: min(90%, clamp(420px, 70cqh, 724px));
   }
-  .seat {
-    --profile: clamp(148px, 24cqh, 206px);
+  #bottom {
+    --card-width: min(14cqw, clamp(76px, 12.7cqh, 147px));
+    --gap: clamp(9px, 1.4vw, 23px);
   }
-  .seat:has(.vote) {
-    height: calc(var(--profile) + 8px);
-  }
-  .seat .caption {
-    line-height: 1.1;
-    min-height: 2.4em;
-  }
+  .mat,
   .cards,
   .cards[data-count='4'] {
     max-width: none;
-    gap: clamp(9px, 1.4vw, 23px);
-    flex-wrap: nowrap;
   }
-  .cards .card,
-  .cards[data-count='4'] .card {
-    width: min(15%, max(110px, 19.3cqh));
-    height: clamp(150px, min(25.2cqh, 21.2vw), 240px);
+  .cards {
+    flex-wrap: nowrap;
   }
   .cards .card {
     --spread: var(--fan);
   }
-  .slot {
-    width: clamp(114px, 16.6cqh, 174px);
-    height: clamp(149px, 22cqh, 226px);
-  }
 }
 @container (max-height:602px) and (max-width:739px) {
-  .seat {
-    --profile: clamp(89px, 17.5cqh, 105px);
-  }
-  .slot {
-    height: clamp(98px, 19cqh, 115px);
-    width: 27%;
-  }
   .cards {
     row-gap: 9px;
-  }
-  .cards .card {
-    height: clamp(92px, 18.25cqh, 110px);
-  }
-  .card .picture {
-    height: 54%;
-  }
-  .card .caption {
-    font-size: clamp(8.5px, 9.9cqw, 10px);
-  }
-  .card .front strong {
-    font-size: clamp(12px, 13.4cqw, 15px);
-  }
-  .seat .front strong {
-    font-size: clamp(10px, 16cqw, 12px);
-  }
-  .seat .caption,
-  .seat .trade {
-    font-size: clamp(8.75px, 14cqw, 10px);
-  }
-  .seat .front {
-    gap: 0.5px;
-  }
-  .seat .vote {
-    font-size: 9.5px;
-    line-height: 1.45;
   }
   .tenure {
     margin-top: 3px;
     gap: 1px;
     font-size: 10px;
     line-height: 1.1;
+    letter-spacing: -0.025em;
   }
 }
 @media (prefers-reduced-motion: reduce) {

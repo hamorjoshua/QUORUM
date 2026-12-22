@@ -102,11 +102,7 @@ export function districtBadge(district: Person['district']) {
   return `<span class="suit ${district}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${symbols[district]}"/></svg></span>`
 }
 
-function face(
-  p: Person,
-  caption: string,
-  { vote, enlarged }: { vote?: string; enlarged?: boolean } = {},
-) {
+function face(p: Person, caption: string, enlarged = false) {
   return `<span class="paper ${p.district}" aria-hidden="true"><span class="turn">
    <span class="front">
     <span class="picture">${portrait(p)}${districtBadge(p.district)}</span>
@@ -114,7 +110,6 @@ function face(
     <strong>${p.name}</strong>
     <span class="trade">${p.trade}${enlarged ? ' · ' + p.district : ''}</span>
     <span class="caption">${caption}</span>
-    ${vote ? `<span class="vote">${vote}</span>` : ''}
    </span><span class="back"></span></span></span>`
 }
 
@@ -145,7 +140,8 @@ export function councillor(
       : ''
   return `<button class="piece seat${repaying ? ' repaying' : ''}" data-person="${p.name}" data-inspect="${p.name}" data-vote="${side}"
     aria-label="${about(p)}. ${tenure} ${label}${owes}Favors ${preference(p)}. Inspect card." aria-haspopup="dialog">
-    ${face(p, rule, { vote })}${seal}
+    ${face(p, rule)}${seal}
+    ${vote ? `<span class="vote">${vote}</span>` : ''}
   </button>`
 }
 
@@ -155,5 +151,5 @@ export function finalist(p: Person, won: boolean) {
 }
 
 export function detail(p: Person, caption: string) {
-  return `<div class="piece enlarged" role="img" aria-label="${about(p)}">${face(p, caption, { enlarged: true })}</div>`
+  return `<div class="piece enlarged" role="img" aria-label="${about(p)}">${face(p, caption, true)}</div>`
 }

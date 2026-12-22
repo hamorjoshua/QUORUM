@@ -271,10 +271,10 @@ main .line h2 {
   font-weight: 500;
 }
 #bottom .line {
-  min-height: 40px;
+  min-height: 36px;
 }
 .undo {
-  margin-block: -2px;
+  margin-block: -4px;
   color: var(--gold);
   font-size: 0.93rem;
   padding: 0 3px 0 5px;
@@ -369,6 +369,15 @@ dialog h3 {
 dialog p {
   line-height: 1.48;
 }
+/* Let the card shrink to fit the notes for this particular vote. */
+dialog[open]:has(.enlarged),
+dialog:has(.enlarged) article {
+  display: flex;
+  flex-direction: column;
+}
+dialog:has(.enlarged) article {
+  min-height: 0;
+}
 dialog:has(.enlarged) {
   background: transparent;
   border: 0;
@@ -380,6 +389,7 @@ dialog:has(.enlarged)::backdrop {
   background: #041b19ed;
 }
 dialog:has(.enlarged) .line {
+  flex: none;
   justify-content: flex-end;
   border: 0;
   margin-bottom: 8px;
@@ -394,6 +404,7 @@ dialog:has(.enlarged) button {
   border: 1px solid var(--brass);
 }
 .notes {
+  flex: none;
   text-align: center;
   text-wrap: balance;
 }
@@ -420,9 +431,6 @@ dialog:has(.enlarged) button {
 }
 .comparison span + span {
   border-left: 1px solid var(--line);
-}
-dialog:has(.comparison) .enlarged {
-  width: clamp(144px, calc((100dvh - var(--t) - var(--b) - 325px) * 0.7), 235px);
 }
 @media (max-height: 690px) {
   dialog:has(.enlarged) {
@@ -747,7 +755,7 @@ dialog:has(.roster) .line button:focus-visible {
   }
   .mat {
     margin-top: 5px;
-    padding: 1px 0;
+    padding: 0;
   }
   #bottom .line {
     min-height: 34px;
@@ -763,6 +771,9 @@ dialog:has(.roster) .line button:focus-visible {
   }
   #bottom {
     padding-bottom: 8px;
+  }
+  .actions .primary {
+    margin-top: 0;
   }
 }
 @media (hover: hover) {
@@ -781,6 +792,9 @@ dialog:has(.roster) .line button:focus-visible {
   text-wrap: balance;
   margin: 6px auto 0;
   color: #f4e2c4;
+}
+#bottom .end .line {
+  min-height: 1.3em;
 }
 .end .owed {
   gap: clamp(3px, 2vw, 14px);
