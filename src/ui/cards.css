@@ -76,6 +76,9 @@
   background: url('./art/portraits.webp') no-repeat;
   background-size: 400% 300%;
 }
+.portrait.venetian {
+  background-image: url('./art/venetians.webp');
+}
 .piece {
   container-type: inline-size;
   display: block;

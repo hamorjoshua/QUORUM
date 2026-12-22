@@ -2,27 +2,44 @@ import '../frame/frame.css'
 import './style.css'
 import './cards.css'
 import { start } from '../frame/start.ts'
-import { patron, preview, replay, type Pair } from '../engine/index.ts'
+import {
+  candidates,
+  favorsOwed,
+  preview,
+  replay,
+  type CandidateName,
+  type Pair,
+} from '../engine/index.ts'
+import { catalog } from '../engine/catalog.ts'
+import { difficulty, tiers, totalRoutes } from '../engine/difficulty.ts'
 import { contender, councillor, detail, finalist, portrait, preference } from './cards.ts'
 import { nominate, slots, type Side } from './hand.ts'
 import { capture, moveCards, handleCards, liftCard } from './motion.ts'
-import { load, save } from './session.ts'
+import { dealFor, load, newGame, save } from './session.ts'
 
-const state = load()
+let state = load()
 const el = (selector: string) => document.querySelector<HTMLElement>(selector)!
 const dialog = document.querySelector('dialog')!
-const rules = `<h3>Elect Elena as Doge</h3>
-<p>As Chancellor, choose who stands for election. You never vote. After five appointments, the last contender faces Elena on the sixth ballot.</p>
+
+function rules() {
+  return `<h3>Elect ${state.candidate} as Doge</h3>
+<p>You back one candidate for Doge. Choose a candidate using the circular arrow or let the game pick one at random. As Chancellor, you nominate pairs from your six cards. You never vote. After five appointments, the last contender faces ${state.candidate} on the sixth ballot.</p>
 <h3>Handle the cards</h3>
 <p>Tap two cards or drag them to the ballot. Tap a nominee to take them back. Hold a card to inspect it, or press I when it has keyboard focus. Tap any councillor to see how they vote.</p>
 <h3>Read the vote</h3>
 <p>The number on a card is age. The shield marks the district. The colored band in your hand shows who that contender favors. Smaller district and rarer trade mean fewer seats on the current council.</p>
+<p>Home district means a councillor favors their own district. Closest age means the nominee nearest their own age.</p>
 <p>Choose two nominees to see all five votes. Anyone with no preference abstains. The older nominee wins a tie.</p>
 <h3>Hold the ballot</h3>
 <p>The leftmost councillor votes, then retires. The winner joins on the right. The loser returns to your hand.</p>
 <h3>Watch the seals</h3>
-<p>A red seal marks a favor. The winner must back the person they defeated whenever they run again, even against Elena. Once both are seated, that debt no longer matters.</p>
-<p>Progress saves on this device. Undo lets you try another route.</p>`
+<p>A red seal marks a favor. The winner must back the person they defeated whenever they run again, even against ${state.candidate}. Once both are seated, that debt no longer matters.</p>
+<p>More favors and Fewer favors count how many sitting councillors owe each nominee a vote. The councillor’s own debt always comes first.</p>
+<h3>Difficulty</h3>
+<p>Each candidate has 32 hands at the same difficulty. Harder candidates have fewer ways to win. Tap your candidate’s portrait to see the count for this hand.</p>
+<h3>Play again</h3>
+<p>Progress saves on this device. Undo lets you try another route. Retry repeats this deal. New hand changes the cards and council for ${state.candidate}. Random draw picks a different candidate.</p>`
+}
 
 type Result = ReturnType<typeof preview> | NonNullable<ReturnType<typeof replay>['final']>
 function score(r: Result) {
@@ -30,7 +47,7 @@ function score(r: Result) {
 }
 
 function ledger() {
-  const { ballots, final } = replay(state.history)
+  const { ballots, final } = table()
   const entries = ballots.map(
     (r, i) => `<h3>${i + 1} · ${r.winner.name} over ${r.loser.name} · ${score(r)}</h3>
     <p>${r.retiring.name} retired. ${r.winner.name} owes ${r.loser.name} a vote.</p>`,
@@ -43,8 +60,8 @@ function ledger() {
 }
 
 function table() {
-  const board = replay(state.history)
-  const { seats, pool, final } = board
+  const board = replay(state.history, state.candidate, state.seed)
+  const { patron, seats, pool, final } = board
   const sides = final ? [patron.name, pool[0]!.name] : slots(state)
   const [left, right] = sides
   const result = final ?? (left && right ? preview(seats, pool, [left, right]) : null)
@@ -53,15 +70,19 @@ function table() {
 
 type Board = ReturnType<typeof table>
 
-function top({ ballots, final }: Board) {
+function top({ patron, ballots, final }: Board) {
   const number = ballots.length + 1
   const dots = Array.from(
     { length: 6 },
     (_, i) => `<i class="${i < number ? 'lit' : ''}"></i>`,
   ).join('')
-  return `<button data-inspect="Elena" class="patron" aria-haspopup="dialog">
-    ${portrait(patron)}<span><span class="label">${final ? 'Your candidate' : 'Elect Elena as Doge'}</span>
-    <span class="goal">${final ? 'Elena · ' : ''}Merchant · Harbor · 52</span></span></button>
+  const goal = final
+    ? `<span class="context">You backed </span>${patron.name}`
+    : `Elect ${patron.name}<span class="context"> as Doge</span>`
+  const grade = difficulty(patron.name)
+  return `<button data-inspect="${patron.name}" class="patron" aria-haspopup="dialog">
+    ${portrait(patron)}<span><span class="objective">${goal} <span class="grade">${grade}<span class="sr-only"> difficulty</span></span></span>
+    <span class="goal">${patron.trade} · ${patron.district} · ${patron.age}</span></span></button>
     <div class="progress"><span class="label">Ballot ${number} of 6</span><div aria-hidden="true">${dots}</div></div>`
 }
 
@@ -77,7 +98,7 @@ function council({ seats, pool, result, sides, final }: Board) {
       .join('')}</div>`
 }
 
-function ballot({ sides, pool, result, ballots, final }: Board) {
+function ballot({ patron, sides, pool, result, ballots, final }: Board) {
   const before = ballots.at(-1)
   function slot(i: number) {
     const name = sides[i]
@@ -108,7 +129,7 @@ function ballot({ sides, pool, result, ballots, final }: Board) {
   return `<div class="mat">${slot(0)}<div class="actions" role="status">${center}</div>${slot(1)}</div>`
 }
 
-function hand({ pool, ballots, final }: Board) {
+function hand({ patron, pool, ballots, final }: Board) {
   const undo = `<button class="undo" data-action="undo" ${!state.selection.length && !ballots.length ? 'disabled' : ''}>↶ Undo</button>`
   if (final) {
     const rival = pool[0]!.name
@@ -121,8 +142,8 @@ function hand({ pool, ballots, final }: Board) {
       <div class="line"><h2>Favors called in</h2><span>${owed.length} of 5 votes</span></div>
       <p>${owed.length === 1 ? 'This councillor' : 'These councillors'} defeated ${rival} earlier and had to vote for ${rival} on the final ballot.</p>
       <div class="owed">${favors.join('')}</div>
-      <div>${undo}<button data-action="ledger">Ledger</button>
-      <button class="primary" data-action="reset">Play again</button></div></div>`
+      <div>${undo}<button data-action="reset">Retry</button>
+      <button class="primary" data-action="restart" aria-haspopup="dialog">New game</button></div></div>`
   }
   const available = pool.filter((p) => !state.selection.includes(p.name))
   const length = available.length
@@ -140,12 +161,14 @@ function hand({ pool, ballots, final }: Board) {
             (i - (length - 1) / 2) * 1.2,
           )
         })
-        .join('') || '<p>The loser will face Elena for Doge.</p>'
+        .join('') || `<p>The loser will face ${patron.name} for Doge.</p>`
     }
     </div>`
 }
 
 function render(action: string) {
+  // Persist the draw even if the player leaves before the first nomination.
+  el('#temporary').hidden = save(state)
   const from = capture()
   const view = table()
   el('#top').innerHTML = top(view)
@@ -162,16 +185,36 @@ function open(title: string, content: string) {
   dialog.scrollTop = 0
 }
 
+function difficultyNotes(name: CandidateName) {
+  const hands = catalog[name]
+  const index = hands.findIndex(([seed]) => seed === state.seed)
+  const wins = hands[index]![1]
+  return [
+    `<strong>${difficulty(name)} · Hand ${index + 1} of ${hands.length}</strong>`,
+    `From this opening hand, ${wins} of ${totalRoutes.toLocaleString('en-US')} possible nomination sequences elect ${name}.`,
+  ]
+}
+
 function inspect(name: string) {
-  const { pool, seats, result, final } = table()
+  const { patron, pool, seats, result, final, sides } = table()
   const index = seats.findIndex((s) => s.name === name)
   const seat = seats[index]
   const p = seat ?? pool.find((c) => c.name === name)
   const choice = result?.votes[index]
   const owes = seat?.owes && pool.some((x) => x.name === seat.owes) ? seat.owes : undefined
-  const lines = p ? [`Favors ${preference(p)}.`] : ['Your candidate for Doge.']
+  const lines = p ? [`Favors ${preference(p)}.`] : difficultyNotes(patron.name)
   if (owes) lines.push(`Owes ${owes} a vote whenever they run.`)
   if (seat && result) {
+    if (seat.favors === 'More favors' || seat.favors === 'Fewer favors') {
+      lines.push(
+        sides
+          .map((n) => {
+            const count = favorsOwed(seats, n!)
+            return `${n} is owed ${count} ${count === 1 ? 'vote' : 'votes'}.`
+          })
+          .join(' '),
+      )
+    }
     lines.push(
       choice
         ? `${final ? 'Voted' : 'Would vote'} for ${choice}${choice === owes ? ' to repay a favor' : ''}.`
@@ -183,19 +226,46 @@ function inspect(name: string) {
     document.querySelector<HTMLElement>(`main [data-person="${name}"]`) ?? el('.patron .portrait')
   open(
     name,
-    `${detail(p ?? patron, p?.favors ?? 'Candidate for Doge')}<div class="notes">${lines.map((s) => `<p>${s}</p>`).join('')}</div>`,
+    `${detail(p ?? patron, p?.favors ?? 'Your candidate for Doge')}<div class="notes">${lines.map((s) => `<p>${s}</p>`).join('')}</div>`,
   )
   liftCard(source, dialog)
 }
 
+function selectedCandidate(): CandidateName {
+  const value = dialog.querySelector<HTMLInputElement>('.roster input:checked')?.value
+  return candidates.find((p) => p.name === value)?.name ?? state.candidate
+}
+
+function chooseCandidate() {
+  const rows = tiers.map((tier, i) => {
+    const people = candidates.filter((p) => difficulty(p.name) === tier)
+    const choices = people.map(
+      (p) => `<label>
+      <input type="radio" name="candidate" value="${p.name}" aria-label="${p.name}, ${tier}" ${p.name === state.candidate ? 'checked' : ''}>
+      ${portrait(p)}<strong>${p.name}</strong></label>`,
+    )
+    return `<h3>${tier}<span aria-hidden="true">${'✦'.repeat(i + 1)}</span></h3>${choices.join('')}`
+  })
+  const played = state.history.length || state.selection.length
+  open(
+    'Choose a candidate',
+    `<div class="roster" role="radiogroup" aria-label="Candidates by difficulty">${rows.join('')}</div>
+    ${played ? '<p class="notice">A new deal clears your ballots.</p>' : ''}
+    <div class="confirm"><button data-action="reset" ${played ? '' : 'hidden'}>Retry</button>
+    <button data-action="new">Random draw</button>
+    <button class="primary" data-action="deal">New hand</button></div>`,
+  )
+  el('.roster').onchange = () => {
+    const selected = selectedCandidate()
+    const same = selected === state.candidate
+    el('dialog [data-action="reset"]').hidden = !same || !played
+    el('dialog [data-action="deal"]').textContent = same ? 'New hand' : `Back ${selected}`
+  }
+}
+
 function change(action: string, pick?: string, side?: Side) {
   const { history, selection } = state
-  if (action === 'reset') {
-    dialog.close()
-    state.history = []
-    state.selection = []
-    delete state.rightFirst
-  } else if (action === 'undo') {
+  if (action === 'undo') {
     if (selection.length) nominate(state, selection.at(-1)!)
     else history.pop()
   } else if (action === 'vote' && selection.length === 2) {
@@ -205,7 +275,6 @@ function change(action: string, pick?: string, side?: Side) {
     delete state.rightFirst
   } else if (pick) nominate(state, pick, side)
   else return
-  el('#temporary').hidden = save(state)
   render(action)
 }
 
@@ -223,15 +292,23 @@ document.addEventListener('click', (event) => {
   if (!button) return
   const { action, pick, inspect: name } = button.dataset
   if (name) return inspect(name)
-  if (action === 'help') return open('How to play', rules)
+  if (action === 'help') return open('How to play', rules())
   if (action === 'ledger') return open('Ballot ledger', ledger())
   if (action === 'close') return dialog.close()
-  if (action === 'restart')
-    return open(
-      'Restart this council?',
-      `<p>Clear all ballots and deal the same twelve people again?</p>
-    <div class="confirm"><button data-action="close">Cancel</button><button class="primary" data-action="reset">Deal again</button></div>`,
-    )
+  if (action === 'restart') return chooseCandidate()
+  if (action === 'new' || action === 'reset' || action === 'deal') {
+    const { candidate, seed } = state
+    if (action === 'new') state = newGame(candidate)
+    else if (action === 'reset') state = { candidate, seed, history: [], selection: [] }
+    else {
+      const selected = selectedCandidate()
+      state = dealFor(selected, selected === candidate ? seed : undefined)
+    }
+    dialog.close()
+    render('reset')
+    if (event.detail === 0) el('.patron').focus({ preventScroll: true })
+    return
+  }
   if (!action && !pick) return
   change(action ?? 'pick', pick)
   if (event.detail === 0) {
