@@ -4,7 +4,7 @@ import { countRoutes } from '../scripts/routes.ts'
 import { catalog } from '../src/engine/catalog.ts'
 import { band, difficulty, tiers, totalRoutes } from '../src/engine/difficulty.ts'
 import { candidates, councillors, opening } from '../src/engine/index.ts'
-import { councillor, portraits } from '../src/ui/cards.ts'
+import { councillor, portraits, voteDetail } from '../src/ui/cards.ts'
 
 test('the 24 portraits cover every card, with four candidates per difficulty', () => {
   const names = [...candidates, ...councillors].map((p) => p.name)
@@ -21,13 +21,41 @@ test('the seal identifies who is owed a vote, including during a different ballo
   const sofia = candidates.find((p) => p.name === 'Sofia')!
   const seat = { ...sofia, owes: 'Vittore' }
   for (const choice of [undefined, 'Vittore', 'Marco', null]) {
-    const card = councillor(seat, seat.owes, choice, choice ? 1 : 0)
+    const card = councillor(seat, seat.owes, choice, choice ? 1 : 0, true)
     assert.match(card, /class="seal"[^>]*>V<\/span>/)
     assert.match(card, /aria-label="[^"]*Owes Vittore a vote/)
     assert.equal(card.includes('Favor owed'), choice === 'Vittore')
-    if (choice === undefined) assert.match(card, /class="caption">Younger</)
+    assert.match(card, /class="caption">Younger</)
+    assert.match(card, /class="age">32</)
+    assert.match(card, /class="trade">Merchant</)
+    assert.match(card, /Cathedral<\/span>/)
+    assert.match(card, /Final voter\./)
+    assert.equal(card.includes('seat repaying'), choice === 'Vittore')
+    assert.equal(card.match(/class="vote">([^<]+)</)?.[1], choice === null ? 'Abstains' : choice)
   }
-  assert.doesNotMatch(councillor(seat, undefined, undefined, 0), /class="seal"|Owes/)
+  assert.doesNotMatch(councillor(seat, undefined, undefined, 0, true), /class="seal"|Owes/)
+})
+
+test('the ordinary comparison uses the sitting council, even on a favor vote', () => {
+  const [elena, lorenzo, beatrice, marco, agnese, vittore, sofia] = candidates
+  const seats = [
+    marco,
+    agnese,
+    { ...sofia, owes: vittore.name },
+    lorenzo,
+    { ...beatrice, owes: vittore.name },
+  ]
+  assert.equal(voteDetail(agnese, elena, seats), 'Merchant · 2 seats')
+  assert.equal(voteDetail(agnese, vittore, seats), 'Captain · 0 seats')
+  assert.equal(voteDetail(beatrice, vittore, seats), 'Arsenal · 1 seat')
+  assert.equal(voteDetail(beatrice, elena, seats), 'Harbor · 2 seats')
+  const more = { ...sofia, favors: 'More favors' } as const
+  assert.equal(voteDetail(more, vittore, seats), '2 votes owed')
+  assert.equal(voteDetail({ ...more, favors: 'Fewer favors' }, elena, seats), '0 votes owed')
+  assert.equal(voteDetail(sofia, vittore, seats), 'Age 66')
+  assert.equal(voteDetail({ ...marco, favors: 'Closest age' }, vittore, seats), '3 years apart')
+  assert.equal(voteDetail({ ...marco, favors: 'Home district' }, vittore, seats), 'Arsenal')
+  assert.equal(voteDetail(marco, elena, seats), 'Merchant')
 })
 
 for (const { name } of candidates) {

@@ -1,4 +1,4 @@
-import type { Person, Politician, Seat } from '../engine/index.ts'
+import { favorsOwed, seatCount, type Person, type Politician, type Seat } from '../engine/index.ts'
 
 // Each sheet reads across four columns and down three rows.
 export const portraits = [
@@ -69,16 +69,44 @@ function about(p: Person) {
   return `${p.name}, age ${p.age}, ${p.trade} from the ${p.district}`
 }
 
-function face(p: Person, caption: string, reason?: string) {
+// Show the ordinary comparison even when an obligation overrides it.
+export function voteDetail(voter: Seat, nominee: Person, seats: readonly Seat[]) {
+  switch (voter.favors) {
+    case 'Older':
+    case 'Younger':
+      return `Age ${nominee.age}`
+    case 'Closest age': {
+      const gap = Math.abs(nominee.age - voter.age)
+      return `${gap} ${gap === 1 ? 'year' : 'years'} apart`
+    }
+    case 'Home district':
+      return nominee.district
+    case 'Merchants':
+    case 'Judges':
+      return nominee.trade
+    case 'Rarer trade':
+    case 'Smaller district': {
+      const field = voter.favors === 'Rarer trade' ? 'trade' : 'district'
+      const count = seatCount(seats, field, nominee)
+      return `${nominee[field]} · ${count} ${count === 1 ? 'seat' : 'seats'}`
+    }
+    case 'More favors':
+    case 'Fewer favors': {
+      const count = favorsOwed(seats, nominee.name)
+      return `${count} ${count === 1 ? 'vote' : 'votes'} owed`
+    }
+  }
+}
+
+function face(p: Person, caption: string, vote?: string) {
   return `<span class="paper ${p.district}" aria-hidden="true"><span class="turn">
    <span class="front">
     <span class="picture">${portrait(p)}</span>
     <span class="age">${p.age}</span>
-    <span class="suit"><svg viewBox="0 0 24 24"><path d="${symbols[p.district]}"/></svg></span>
     <strong>${p.name}</strong>
-    <span class="trade">${p.trade} · ${p.district}</span>
-    ${reason ? `<span class="reason">${reason}</span>` : ''}
+    <span class="trade">${p.trade}<span class="district"><span class="suit"><svg viewBox="0 0 24 24"><path d="${symbols[p.district]}"/></svg></span>${p.district}</span></span>
     <span class="caption">${caption}</span>
+    ${vote ? `<span class="vote">${vote}</span>` : ''}
    </span><span class="back"></span></span></span>`
 }
 
@@ -94,22 +122,22 @@ export function councillor(
   debt: string | undefined,
   choice: string | null | undefined,
   side: number,
+  finalVoter: boolean,
 ) {
-  const voting = choice !== undefined
-  const rule =
-    p.favors === 'Home district'
-      ? p.district
-      : p.favors === 'Closest age'
-        ? `Near ${p.age}`
-        : p.favors
-  const caption = voting ? choice || 'Abstains' : rule
-  const reason = voting ? (debt && debt === choice ? 'Favor owed' : rule) : undefined
+  const rule = p.favors === 'Closest age' ? `Near ${p.age}` : p.favors
+  const vote = choice === null ? 'Abstains' : choice
+  const repaying = debt && debt === choice
+  const tenure = finalVoter ? 'Final voter.' : 'Retires before the final ballot.'
   const owes = debt ? `Owes ${debt} a vote. ` : ''
   const seal = debt ? `<span class="seal" aria-hidden="true">${debt[0]!.toUpperCase()}</span>` : ''
-  const label = voting ? `${choice ? 'Votes for ' + choice : 'Abstains'}. ` : ''
-  return `<button class="piece seat" data-person="${p.name}" data-inspect="${p.name}" data-vote="${side}"
-    aria-label="${about(p)}. ${label}${owes}Favors ${preference(p)}. Inspect card." aria-haspopup="dialog">
-    ${face(p, caption, reason)}${seal}
+  const label = choice
+    ? `Votes for ${choice}. ${repaying ? 'Favor owed. ' : ''}`
+    : choice === null
+      ? 'Abstains. '
+      : ''
+  return `<button class="piece seat${repaying ? ' repaying' : ''}" data-person="${p.name}" data-inspect="${p.name}" data-vote="${side}"
+    aria-label="${about(p)}. ${tenure} ${label}${owes}Favors ${preference(p)}. Inspect card." aria-haspopup="dialog">
+    ${face(p, rule, vote)}${seal}
   </button>`
 }
 

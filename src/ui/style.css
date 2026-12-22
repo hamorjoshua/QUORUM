@@ -149,7 +149,7 @@ button:not(.piece):enabled:active {
 }
 #bottom {
   outline: none;
-  padding-bottom: clamp(9px, 2cqh, 22px);
+  padding-bottom: clamp(8px, 1.2cqh, 16px);
 }
 #top,
 .line {
@@ -251,7 +251,7 @@ button:not(.piece):enabled:active {
   outline-offset: 1px;
 }
 main .line {
-  min-height: clamp(30px, 5.2cqh, 44px);
+  min-height: clamp(30px, 5cqh, 44px);
   color: #f2dfbd;
   font-size: 0.8rem;
 }
@@ -271,18 +271,19 @@ main .line h2 {
   font-weight: 500;
 }
 #bottom .line {
-  min-height: 44px;
+  min-height: 40px;
 }
 .undo {
+  margin-block: -2px;
   color: var(--gold);
   font-size: 0.93rem;
   padding: 0 3px 0 5px;
 }
 .mat {
-  margin-top: clamp(10px, 2cqh, 22px);
+  margin-top: clamp(6px, 1.25cqh, 12px);
   justify-content: space-between;
   position: relative;
-  padding-block: clamp(4px, 1cqh, 10px);
+  padding-block: 2px;
 }
 .actions {
   flex-direction: column;
@@ -402,6 +403,43 @@ dialog:has(.enlarged) button {
 .notes strong {
   font: 610 1.18rem/1.2 var(--serif);
   color: var(--gold);
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-block: 8px;
+  margin-block: 12px;
+  border-block: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+.comparison b {
+  display: block;
+  font: 610 1.08rem/1.2 var(--serif);
+  color: var(--gold);
+  margin-bottom: 2px;
+}
+.comparison span + span {
+  border-left: 1px solid var(--line);
+}
+dialog:has(.comparison) .enlarged {
+  width: clamp(144px, calc((100dvh - var(--t) - var(--b) - 325px) * 0.7), 235px);
+}
+@media (max-height: 690px) {
+  dialog:has(.enlarged) {
+    padding: 4px 10px 12px;
+    overflow: auto;
+  }
+  .notes p {
+    font-size: 0.93rem;
+    line-height: 1.3;
+  }
+  .comparison {
+    font-size: 0.83rem;
+    margin-block: 8px;
+  }
+  dialog:has(.enlarged) .enlarged {
+    margin-bottom: 15px;
+  }
 }
 .win-count {
   display: flex;
@@ -652,7 +690,7 @@ dialog:has(.roster) .line button:focus-visible {
     max-width: 910px;
   }
   #board .line {
-    margin-bottom: 7px;
+    margin-bottom: 3px;
   }
   main .line {
     font-size: 0.91rem;
@@ -661,7 +699,7 @@ dialog:has(.roster) .line button:focus-visible {
   .mat {
     justify-content: center;
     gap: clamp(20px, 5vw, 85px);
-    margin-top: clamp(18px, 3cqh, 38px);
+    margin-top: clamp(10px, 1.7cqh, 28px);
   }
   .actions {
     flex: none;
@@ -676,7 +714,7 @@ dialog:has(.roster) .line button:focus-visible {
     width: 165px;
   }
   #bottom .line {
-    margin: clamp(0px, 1.3cqh, 16px) 0 9px;
+    margin: 4px 0;
   }
   .verdict h2 {
     font-size: 1.75rem;
@@ -690,8 +728,8 @@ dialog:has(.roster) .line button:focus-visible {
     min-height: 27px;
   }
   .mat {
-    margin-top: 9px;
-    padding: 3px 0;
+    margin-top: 7px;
+    padding: 2px 0;
   }
   .actions {
     gap: 3px;
@@ -708,8 +746,8 @@ dialog:has(.roster) .line button:focus-visible {
     min-height: 23px;
   }
   .mat {
-    margin-top: 6px;
-    padding: 2px 0;
+    margin-top: 5px;
+    padding: 1px 0;
   }
   #bottom .line {
     min-height: 34px;
@@ -747,6 +785,14 @@ dialog:has(.roster) .line button:focus-visible {
 .end .owed {
   gap: clamp(3px, 2vw, 14px);
   margin: 12px auto 20px;
+}
+@container (max-height: 760px) {
+  .end {
+    margin-top: 10px;
+  }
+  .end .owed {
+    margin: 8px auto 12px;
+  }
 }
 .owed button {
   font-size: clamp(12px, 3vw, 15px);
