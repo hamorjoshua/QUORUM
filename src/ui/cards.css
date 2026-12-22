@@ -313,20 +313,6 @@
   width: 21px;
   border-radius: 4px;
 }
-/* The name key and the preference band share both hue and text contrast. */
-[data-doge='patron'] .caption,
-.swatch[data-doge='patron'] {
-  background: #265c32;
-  color: #fff9e8;
-  border-color: #184424;
-}
-[data-doge='rival'] .caption,
-.swatch[data-doge='rival'],
-.rivals button[aria-pressed='true'] {
-  background: #e99557;
-  color: #351909;
-  border-color: #ba6630;
-}
 .vote {
   pointer-events: auto;
   display: grid;
@@ -351,9 +337,6 @@
 }
 .repaying .caption {
   text-decoration: line-through 1px #9e172bcc;
-}
-.repaying [data-doge='patron'] .caption {
-  text-decoration-color: #ffda8d;
 }
 .seal {
   position: absolute;

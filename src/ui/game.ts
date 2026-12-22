@@ -22,14 +22,12 @@ import {
   preference,
   voteDetail,
 } from './cards.ts'
-import { dogeVotes } from './doge.ts'
 import { nominate, slots, type Side } from './hand.ts'
 import { capture, moveCards, handleCards, liftCard } from './motion.ts'
 import { dealFor, load, newGame, save } from './session.ts'
 import { loadWins, recordWin } from './wins.ts'
 
 let state = load()
-let against: string | undefined
 const wins = loadWins()
 const crown = `<span class="crown" aria-hidden="true"><svg viewBox="0 0 24 24">
   <path d="M2 6l5.6 4.3L12 3l4.4 7.3L22 6l-2.5 10h-15zM5 18h14v2H5z"/>
@@ -52,9 +50,6 @@ function rules() {
 <p>Each councillor adds one seat to their trade and one to their district. Smaller district and rarer trade favor the nominee with fewer matching seats on the current council.</p>
 <p>Home district means a councillor favors their own district. Closest age means the nominee nearest their own age.</p>
 <p>Tap a councillor to count seats in their trade and district. Choose two nominees to see the votes below each preference, then tap a councillor to compare the nominees. Anyone with no preference abstains. The older nominee wins a tie.</p>
-<h3>Preview the Doge vote</h3>
-<p>Tap <b>Doge vote</b> beside your hand and choose a possible rival. ${dogeKey(state.candidate)}</p>
-<p>${dogeExplanation} Tap the two names to switch rivals or hide the preview. The preview ends if your chosen rival takes a seat.</p>
 <h3>Hold the ballot</h3>
 <p>The leftmost councillor votes, then retires. The winner joins on the right. The loser returns to your hand. Only the five people you seat will vote for Doge. The gold label shows who stays for that vote.</p>
 <h3>Watch the seals</h3>
@@ -92,7 +87,7 @@ function table() {
   const sides = final ? [patron.name, pool[0]!.name] : slots(state)
   const [left, right] = sides
   const result = final ?? (left && right ? preview(seats, pool, [left, right]) : null)
-  return { ...board, sides, result, doge: dogeVotes(board, against) }
+  return { ...board, sides, result }
 }
 
 type Board = ReturnType<typeof table>
@@ -129,7 +124,7 @@ function councilGroups(retiring: number, staying: number, voting: boolean) {
     <span class="tenure staying" style="grid-column:span ${staying}">${staying === 1 ? 'Final voter' : 'Final voters'}</span>`
 }
 
-function council({ seats, pool, result, doge, final, ballots }: Board) {
+function council({ seats, pool, result, final, ballots }: Board) {
   const heading = final ? 'Final votes' : result ? 'Projected votes' : 'The council'
   const retiring = seats.length - ballots.length
   const groups = councilGroups(retiring, ballots.length, !!result)
@@ -137,25 +132,20 @@ function council({ seats, pool, result, doge, final, ballots }: Board) {
     <div class="seats">${seats
       .map((s, i) => {
         const debt = pool.some((p) => p.name === s.owes) ? s.owes : undefined
-        const choice = result?.votes[i]
-        return councillor(s, debt, choice, i >= retiring, doge.votes.get(s.name))
+        return councillor(s, debt, result?.votes[i], i >= retiring)
       })
       .join('')}${groups}</div>`
 }
 
-function ballot({ patron, sides, pool, result, ballots, final, doge }: Board) {
+function ballot({ patron, sides, pool, result, ballots, final }: Board) {
   const before = ballots.at(-1)
   function slot(i: number) {
     const name = sides[i]
     const p = pool.find((p) => p.name === name)
     const card = final
-      ? finalist(
-          i === 0 ? patron : pool[0]!,
-          result!.winner.name === name,
-          i === 0 ? 'patron' : 'rival',
-        )
+      ? finalist(i === 0 ? patron : pool[0]!, result!.winner.name === name)
       : p
-        ? contender(p, true, i ? 2 : -2, doge.votes.get(p.name))
+        ? contender(p, true, i ? 2 : -2)
         : `<span class="empty" aria-hidden="true">${i ? 'II' : 'I'}</span>`
     return `<div class="slot" data-slot="${i}">${card}</div>`
   }
@@ -171,14 +161,14 @@ function ballot({ patron, sides, pool, result, ballots, final, doge }: Board) {
     const prompt = state.selection.length ? 'Choose a rival' : 'Nominate two'
     const last = before
       ? `${before.winner.name} took ${before.retiring.name}’s seat.`
-      : 'Tap or drag to play. Hold to inspect.'
+      : 'Tap or drag cards here.'
     center = `<span aria-hidden="true" class="ornament">✦</span><b>${prompt}</b>
       <span>${state.selection.length ? 'Tap a nominee to return it.' : last}</span>`
   }
   return `<div class="mat">${slot(0)}<div class="actions" role="status">${center}</div>${slot(1)}</div>`
 }
 
-function hand({ patron, pool, ballots, final, doge }: Board) {
+function hand({ patron, pool, ballots, final }: Board) {
   const undo = `<button class="undo" data-action="undo" ${!state.selection.length && !ballots.length ? 'disabled' : ''}>↶ Undo</button>`
   if (final) {
     const rival = pool[0]!.name
@@ -197,12 +187,7 @@ function hand({ patron, pool, ballots, final, doge }: Board) {
   const available = pool.filter((p) => !state.selection.includes(p.name))
   const length = available.length
   const split = length === 4 ? 2 : 3
-  const matchup = doge.rival
-    ? `<span class="sr-only">Doge vote · </span><span class="swatch" data-doge="patron">${patron.name}</span> vs <span class="swatch" data-doge="rival">${doge.rival.name}</span>`
-    : 'Doge vote'
-  return `<div class="line"><h2>Your hand</h2>
-    <span id="handling" class="sr-only">Hold to inspect</span>
-    <button class="matchup" data-action="doge" aria-haspopup="dialog">${matchup}<span aria-hidden="true">▾</span></button>${undo}</div>
+  return `<div class="line"><h2>Your hand</h2><span id="handling">Hold to inspect</span>${undo}</div>
     <div class="cards" data-count="${length}">
     ${
       available
@@ -212,7 +197,6 @@ function hand({ patron, pool, ballots, final, doge }: Board) {
             p,
             false,
             ((i % split) - (count - 1) / 2) * 2.4,
-            doge.votes.get(p.name),
             (i - (length - 1) / 2) * 1.2,
           )
         })
@@ -224,7 +208,6 @@ function hand({ patron, pool, ballots, final, doge }: Board) {
 function render(action: string) {
   const from = capture()
   const view = table()
-  if (view.doge.rival?.name !== against) against = undefined
   const recorded = recordWin(wins, view, action === 'vote' ? Date.now() : null)
   el('#temporary').hidden = save(state) && recorded
   el('#top').innerHTML = top(view)
@@ -299,7 +282,7 @@ function councilNotes(board: Board, index: number) {
 
 function inspect(name: string) {
   const board = table()
-  const { patron, pool, seats, doge, final } = board
+  const { patron, pool, seats } = board
   const index = seats.findIndex((s) => s.name === name)
   const seat = seats[index]
   const p = seat ?? pool.find((c) => c.name === name)
@@ -308,39 +291,13 @@ function inspect(name: string) {
     : p
       ? [`Favors ${preference(p)}.`]
       : difficultyNotes(patron.name)
-  const support = doge.votes.get(name)
-  if (!final && support) lines.push(support.label)
-  if (!final && doge.rival?.name === name) lines.push(`Facing ${patron.name} in the Doge preview.`)
   const source =
     document.querySelector<HTMLElement>(`main [data-person="${name}"]`) ?? el('.patron .portrait')
   open(
     name,
-    `${detail(p ?? patron, p?.favors ?? 'Your candidate for Doge', support?.side)}<div class="notes">${lines.map((s) => `<p>${s}</p>`).join('')}</div>`,
+    `${detail(p ?? patron, p?.favors ?? 'Your candidate for Doge')}<div class="notes">${lines.map((s) => `<p>${s}</p>`).join('')}</div>`,
   )
   liftCard(source, dialog)
-}
-
-function dogeKey(name: string) {
-  return `Green means a vote for <span class="swatch" data-doge="patron">${name}</span>. Copper means a vote for the <span class="swatch" data-doge="rival">rival</span>. Abstentions stay plain.`
-}
-
-const dogeExplanation =
-  'The bands use today’s council and favors. Cards in hand or on the ballot show how they’d vote before owing a favor. The rival and retiring councillors sit out.'
-
-function chooseRival() {
-  const { patron, pool } = table()
-  const options = pool.map(
-    (p) => `<button data-against="${p.name}" aria-pressed="${p.name === against}">
-    ${portrait(p)}<strong>${p.name}</strong></button>`,
-  )
-  open(
-    'Preview the Doge vote',
-    `<p>Who might face <b>${patron.name}</b> for Doge?</p>
-    <div class="roster rivals">${options.join('')}</div>
-    <p>${dogeKey(patron.name)}</p>
-    <p>${dogeExplanation}</p>
-    ${against ? '<div class="confirm"><button class="primary" data-against="">Hide preview</button></div>' : ''}`,
-  )
 }
 
 function selectedCandidate(): CandidateName {
@@ -408,17 +365,8 @@ document.addEventListener('click', (event) => {
   if (action === 'help') return open('How to play', rules())
   if (action === 'ledger') return open('Ballot ledger', ledger())
   if (action === 'close') return dialog.close()
-  if (action === 'doge') return chooseRival()
-  if (button.dataset.against !== undefined) {
-    against = button.dataset.against || undefined
-    dialog.close()
-    render('doge')
-    if (event.detail === 0) el('.matchup').focus({ preventScroll: true })
-    return
-  }
   if (action === 'restart') return chooseCandidate()
   if (action === 'new' || action === 'reset' || action === 'deal') {
-    against = undefined
     const { candidate, seed } = state
     if (action === 'new') state = newGame(candidate)
     else if (action === 'reset') state = { candidate, seed, history: [], selection: [] }

@@ -38,9 +38,11 @@ test('each district has a distinct symbol on the portrait in every card view', (
       contender(person, false, 0),
       contender(person, true, 0),
       councillor(person, undefined, undefined, false),
-      finalist(person, true, 'patron'),
+      finalist(person, true),
+      finalist(person, false),
     ]) {
       assert.ok(card.includes(picture))
+      assert.ok(card.includes(`class="age">${person.age}</span>`))
       assert.ok(card.includes(`class="trade">${person.trade}</span>`))
       assert.ok(card.includes(`from the ${person.district}.`))
     }
@@ -49,6 +51,13 @@ test('each district has a distinct symbol on the portrait in every card view', (
     assert.ok(enlarged.includes(`${person.trade} · ${person.district}`))
   }
   assert.equal(icons.size, 3)
+})
+
+test('the same printed card moves from the hand to the ballot', () => {
+  for (const person of candidates) {
+    const face = (played: boolean) => contender(person, played, 0).replace(/^<button[^>]*>/, '')
+    assert.equal(face(true), face(false))
+  }
 })
 
 test('the seal identifies who is owed a vote, including during a different ballot', () => {

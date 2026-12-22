@@ -1,5 +1,4 @@
 import { favorsOwed, seatCount, type Person, type Politician, type Seat } from '../engine/index.ts'
-import type { DogeVote } from './doge.ts'
 
 // Each sheet reads across four columns and down three rows.
 export const portraits = [
@@ -103,8 +102,8 @@ export function districtBadge(district: Person['district']) {
   return `<span class="suit ${district}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${symbols[district]}"/></svg></span>`
 }
 
-function face(p: Person, caption: string, side?: DogeVote['side'], enlarged = false) {
-  return `<span class="paper"${side ? ` data-doge="${side}"` : ''} aria-hidden="true"><span class="turn">
+function face(p: Person, caption: string, enlarged = false) {
+  return `<span class="paper" aria-hidden="true"><span class="turn">
    <span class="front">
     <span class="picture">${portrait(p)}${districtBadge(p.district)}</span>
     <span class="age">${p.age}</span>
@@ -114,17 +113,11 @@ function face(p: Person, caption: string, side?: DogeVote['side'], enlarged = fa
    </span><span class="back"></span></span></span>`
 }
 
-export function contender(
-  p: Politician,
-  played: boolean,
-  angle: number,
-  doge?: DogeVote,
-  fan = angle,
-) {
+export function contender(p: Politician, played: boolean, angle: number, fan = angle) {
   const leans = p.favors.includes(' ') ? p.favors : 'Favors ' + p.favors.toLowerCase()
   return `<button class="piece card" data-person="${p.name}" data-pick="${p.name}" style="--tilt:${angle}deg;--fan:${fan}deg"
-    aria-label="${about(p)}. Favors ${preference(p)}. ${doge ? doge.label + ' ' : ''}${played ? 'Return to hand' : 'Nominate'}."
-    aria-pressed="${played}" aria-describedby="handling">${face(p, leans, doge?.side)}</button>`
+    aria-label="${about(p)}. Favors ${preference(p)}. ${played ? 'Return to hand' : 'Nominate'}."
+    aria-pressed="${played}" aria-describedby="handling">${face(p, leans)}</button>`
 }
 
 export function councillor(
@@ -132,7 +125,6 @@ export function councillor(
   debt: string | undefined,
   choice: string | null | undefined,
   finalVoter: boolean,
-  doge?: DogeVote,
 ) {
   const rule = p.favors === 'Closest age' ? `Near ${p.age}` : p.favors
   const vote = choice === null ? 'Abstains' : choice
@@ -146,17 +138,17 @@ export function councillor(
       ? 'Abstains. '
       : ''
   return `<button class="piece seat${repaying ? ' repaying' : ''}" data-person="${p.name}" data-inspect="${p.name}"
-    aria-label="${about(p)}. ${tenure} ${label}${owes}Favors ${preference(p)}. ${doge ? doge.label + ' ' : ''}Inspect card." aria-haspopup="dialog">
-    ${face(p, rule, doge?.side)}${seal}
+    aria-label="${about(p)}. ${tenure} ${label}${owes}Favors ${preference(p)}. Inspect card." aria-haspopup="dialog">
+    ${face(p, rule)}${seal}
     ${vote ? `<span class="vote">${vote}</span>` : ''}
   </button>`
 }
 
-export function finalist(p: Person, won: boolean, side: 'patron' | 'rival') {
+export function finalist(p: Person, won: boolean) {
   return `<button class="piece finalist" data-person="${p.name}" data-inspect="${p.name}" aria-haspopup="dialog"
-    aria-label="${about(p)}. ${won ? 'Elected Doge' : 'Defeated'}. Inspect card.">${face(p, won ? 'Doge' : 'Runner-up', side)}</button>`
+    aria-label="${about(p)}. ${won ? 'Elected Doge' : 'Defeated'}. Inspect card.">${face(p, won ? 'Doge' : 'Runner-up')}</button>`
 }
 
-export function detail(p: Person, caption: string, side?: DogeVote['side']) {
-  return `<div class="piece enlarged" role="img" aria-label="${about(p)}">${face(p, caption, side, true)}</div>`
+export function detail(p: Person, caption: string) {
+  return `<div class="piece enlarged" role="img" aria-label="${about(p)}">${face(p, caption, true)}</div>`
 }

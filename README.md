@@ -12,11 +12,7 @@ Every card shows age at the top left, trade under the name and a district symbol
 
 The band at the foot of a card shows the usual voting preference. District colors appear only on the symbols. Tap a councillor to see how many current seats share their trade and district.
 
-Tap **Doge vote** beside your hand to compare your candidate with any remaining rival. Green bands back your candidate and copper bands back the rival. The two names use the same colors. Inspect a card to read the choice in words. Abstentions, retiring councillors and the rival stay plain.
-
-The preview uses the current council and existing favors. Cards in your hand and on the ballot show their preference before they owe anyone a vote. Winning a seat can change their vote. Tap the two names to switch rivals or hide the preview. It ends if the rival takes a seat. The final ballot always shows the actual votes.
-
-With two nominees on the ballot, a separate strip shows each projected vote. Tap a councillor to compare the nominees side by side using that voter’s preference. This also works on the final ballot.
+With two nominees on the ballot, a separate strip below each councillor names the person they would vote for or says **Abstains**. Tap a councillor to compare the nominees side by side using that voter’s preference. This also works on the final ballot.
 
 Everyone in a deal has a different initial. A red seal on a councillor shows the initial of the person they owe a vote. For example, a **V** on Sofia means she owes Vittore. When he runs, a line through Sofia’s usual preference shows that the favor decides her vote. The seal disappears if Vittore joins the council.
 
