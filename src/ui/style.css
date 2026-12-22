@@ -45,6 +45,12 @@ body {
   min-height: 0;
   background: var(--bar);
 }
+@media (display-mode: standalone) and (orientation: portrait) {
+  /* The top safe area already provides some or all of the header clearance. */
+  header {
+    padding-top: max(0px, 28px - var(--t));
+  }
+}
 header {
   color: var(--ivory);
   flex: none;
@@ -63,12 +69,17 @@ main {
   box-shadow: inset 0 2px 14px #04151285;
 }
 #app main {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
   align-content: start;
+}
+main > * {
+  width: 100%;
 }
 main > *,
 .nav {
   max-width: 550px;
-  margin: auto;
+  margin-inline: auto;
   padding-inline: var(--edge);
 }
 .nav,
@@ -157,7 +168,7 @@ button:not(.piece):enabled:active {
   gap: 8px;
 }
 #top {
-  height: clamp(49px, 8.7cqh, 72px);
+  height: clamp(49px, 7.6cqh, 66px);
   position: relative;
 }
 #top::after {
@@ -251,7 +262,7 @@ button:not(.piece):enabled:active {
   outline-offset: 1px;
 }
 main .line {
-  min-height: clamp(30px, 5cqh, 44px);
+  min-height: clamp(28px, 4.2cqh, 42px);
   color: #f2dfbd;
   font-size: 0.8rem;
 }
@@ -280,7 +291,7 @@ main .line h2 {
   padding: 0 3px 0 5px;
 }
 .mat {
-  margin-top: clamp(6px, 1.25cqh, 12px);
+  margin-top: clamp(6px, 1cqh, 12px);
   justify-content: space-between;
   position: relative;
   padding-block: 2px;
@@ -642,6 +653,9 @@ dialog:has(.roster) .line button:focus-visible {
   background: var(--ivory);
 }
 @media (max-width: 359px) {
+  .nav {
+    padding-block: 0;
+  }
   .patron {
     gap: 7px;
   }
@@ -674,6 +688,7 @@ dialog:has(.roster) .line button:focus-visible {
   .actions b,
   .verdict h2 {
     font-size: 1.01rem;
+    line-height: 1.02;
   }
   .actions {
     font-size: 0.77rem;
@@ -758,10 +773,10 @@ dialog:has(.roster) .line button:focus-visible {
     padding: 0;
   }
   #bottom .line {
-    min-height: 34px;
+    min-height: 32px;
   }
   .undo {
-    margin-block: -5px;
+    margin-block: -6px;
   }
   .actions {
     gap: 2px;
