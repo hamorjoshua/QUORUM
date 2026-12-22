@@ -172,13 +172,13 @@
 .paper {
   transform: rotate(var(--spread, var(--tilt, 0deg)));
 }
-.Harbor {
+.suit.Harbor {
   --suit: #115a56;
 }
-.Cathedral {
+.suit.Cathedral {
   --suit: #7c1b32;
 }
-.Arsenal {
+.suit.Arsenal {
   --suit: #263d65;
 }
 .front,
@@ -245,8 +245,9 @@
 .caption {
   display: grid;
   place-items: center;
-  background: var(--suit);
-  color: #fff7d9;
+  background: #e4b24b30;
+  color: #48281b;
+  border-top: 1px solid #c3a36e;
   border-radius: 0 0 3cqw 3cqw;
   min-height: 2.4em;
   text-wrap: balance;
@@ -312,10 +313,19 @@
   width: 21px;
   border-radius: 4px;
 }
-.seat .caption {
-  background: #e4b24b30;
-  color: #48281b;
-  border-top: 1px solid #c3a36e;
+/* The name key and the preference band share both hue and text contrast. */
+[data-doge='patron'] .caption,
+.swatch[data-doge='patron'] {
+  background: #265c32;
+  color: #fff9e8;
+  border-color: #184424;
+}
+[data-doge='rival'] .caption,
+.swatch[data-doge='rival'],
+.rivals button[aria-pressed='true'] {
+  background: #e99557;
+  color: #351909;
+  border-color: #ba6630;
 }
 .vote {
   pointer-events: auto;
@@ -327,7 +337,7 @@
   border-radius: 4px;
   border: 1px solid #dbc486;
   color: #fff8e4;
-  background: var(--vote, #645340);
+  background: #352a24;
   font-size: clamp(9.5px, 16cqw, 16px);
   font-weight: 760;
   letter-spacing: -0.02em;
@@ -342,16 +352,8 @@
 .repaying .caption {
   text-decoration: line-through 1px #9e172bcc;
 }
-.seat[data-vote='1'],
-.slot[data-slot='0'] {
-  --vote: #843049;
-}
-.seat[data-vote='2'],
-.slot[data-slot='1'] {
-  --vote: #20547b;
-}
-.mat:has(.slot:nth-child(1) .piece):has(.slot:last-child .piece) .caption {
-  background: var(--vote);
+.repaying [data-doge='patron'] .caption {
+  text-decoration-color: #ffda8d;
 }
 .seal {
   position: absolute;

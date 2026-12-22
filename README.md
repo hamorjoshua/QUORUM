@@ -10,7 +10,11 @@ Tap two cards in your hand or drag them onto the ballot. To change a nomination,
 
 Every card shows age at the top left, trade under the name and a district symbol at the bottom right of the portrait. The anchor stands for Harbor, the tower for Arsenal and the dome for Cathedral. Hold a card or press **I** with the card focused to see the full district name. **Help** also shows all three symbols together.
 
-On the council, the gold band shows each councillor’s usual preference. Tap a councillor to see how many current seats share their trade and district.
+The band at the foot of a card shows the usual voting preference. District colors appear only on the symbols. Tap a councillor to see how many current seats share their trade and district.
+
+Tap **Doge vote** beside your hand to compare your candidate with any remaining rival. Green bands back your candidate and copper bands back the rival. The two names use the same colors. Inspect a card to read the choice in words. Abstentions, retiring councillors and the rival stay plain.
+
+The preview uses the current council and existing favors. Cards in your hand and on the ballot show their preference before they owe anyone a vote. Winning a seat can change their vote. Tap the two names to switch rivals or hide the preview. It ends if the rival takes a seat. The final ballot always shows the actual votes.
 
 With two nominees on the ballot, a separate strip shows each projected vote. Tap a councillor to compare the nominees side by side using that voter’s preference. This also works on the final ballot.
 

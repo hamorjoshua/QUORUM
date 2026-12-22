@@ -278,8 +278,29 @@ main .line::before {
 main .line h2 {
   order: -1;
 }
-#handling {
-  font-weight: 500;
+.matchup {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px;
+  color: var(--gold);
+  margin-block: -4px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.matchup:focus-visible {
+  outline-offset: -5px;
+}
+.swatch {
+  padding: 2px 6px;
+  font-weight: 750;
+  border-radius: 4px;
+  font-size: 0.94em;
+  box-shadow: 0 0 0 1px #ffde93bf;
+}
+.rivals + p + p {
+  margin-top: 10px;
+  font-size: 0.93rem;
 }
 #bottom .line {
   min-height: 36px;
@@ -537,7 +558,20 @@ dialog:has(.roster) .line {
   letter-spacing: 0.04em;
   font-size: 0.9rem;
 }
-.roster label {
+.roster.rivals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-block: 10px 16px;
+}
+.rivals button {
+  width: 31%;
+  background: #f8eacb;
+  border: 1px solid #d3b980;
+}
+.roster label,
+.rivals button {
   position: relative;
   display: grid;
   place-items: center;
@@ -555,7 +589,8 @@ dialog:has(.roster) .line {
     inset 0 0 0 1px var(--brass),
     inset 0 0 0 3px #0b3a36;
 }
-.roster label:has(:checked)::after {
+.roster label:has(:checked)::after,
+.rivals button[aria-pressed='true']::after {
   content: '✓';
   position: absolute;
   top: 4px;
@@ -653,6 +688,16 @@ dialog:has(.roster) .line button:focus-visible {
   background: var(--ivory);
 }
 @media (max-width: 359px) {
+  #bottom .line:has(.swatch) {
+    gap: 3px;
+  }
+  .matchup:has(.swatch) {
+    gap: 3px;
+    font-size: 0.81rem;
+  }
+  .matchup .swatch {
+    padding-inline: 4px;
+  }
   .nav {
     padding-block: 0;
   }
@@ -775,6 +820,7 @@ dialog:has(.roster) .line button:focus-visible {
   #bottom .line {
     min-height: 32px;
   }
+  .matchup,
   .undo {
     margin-block: -6px;
   }
