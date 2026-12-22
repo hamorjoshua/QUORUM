@@ -3,6 +3,13 @@ import { catalog } from '../engine/catalog.ts'
 
 const key = 'quorum:play:v1'
 
+// Only candidates occur in the saved patron, nomination pairs and unfinished ballot.
+const previousNames = new Map<string, CandidateName>([
+  ['Lucia', 'Flavia'],
+  ['Aldo', 'Yusuf'],
+  ['Marta', 'Hanna'],
+])
+
 export type Session = {
   candidate: CandidateName
   seed: number
@@ -32,7 +39,13 @@ export function load(): Session {
     const raw = localStorage.getItem(key)
     if (!raw) return newGame()
     // The first release always backed Elena. The next seven deals all use seed zero.
-    const { candidate = 'Elena', seed = 0, history, selection, rightFirst } = JSON.parse(raw)
+    const {
+      candidate = 'Elena',
+      seed = 0,
+      history,
+      selection,
+      rightFirst,
+    } = JSON.parse(raw, (_, value) => previousNames.get(value) ?? value)
     const patron = candidates.find((p) => p.name === candidate)
     if (
       !patron ||

@@ -53,6 +53,25 @@ test('restore legacy games as Elena and replay new saves against the right hand'
   raw = JSON.stringify(legacy)
   assert.deepEqual(load(), { ...legacy, candidate: 'Elena', seed: 0 })
 
+  // A saved game can contain all three former names at once.
+  raw = JSON.stringify({
+    candidate: 'Lucia',
+    seed: 800035,
+    history: [['Tomaso', 'Aldo']],
+    selection: ['Marta'],
+    rightFirst: true,
+  })
+  const renamed = load()
+  assert.deepEqual(renamed, {
+    candidate: 'Flavia',
+    seed: 800035,
+    history: [['Tomaso', 'Yusuf']],
+    selection: ['Hanna'],
+    rightFirst: true,
+  })
+  assert(save(renamed))
+  assert.deepEqual(load(), renamed)
+
   const fresh = newGame('Elena')
   assert(save(fresh))
   assert.deepEqual(load(), fresh)

@@ -11,6 +11,10 @@ for (const [index, { name }] of candidates.entries()) {
   const deals: [number, number][] = []
   function add(seed: number) {
     const board = opening(name, seed)
+    const initials = [board.patron, ...board.seats, ...board.pool].map((p) =>
+      p.name[0]!.toUpperCase(),
+    )
+    if (new Set(initials).size !== initials.length) return
     const hand = board.pool
       .map((p) => p.name)
       .sort()

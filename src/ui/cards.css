@@ -274,18 +274,19 @@
   position: absolute;
   right: -4px;
   top: -4px;
-  width: clamp(18px, 30cqw, 28px);
+  width: clamp(20px, 32cqw, 29px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   background: radial-gradient(#aa2635, #660614);
-  color: #ffd484;
+  color: #fff0bd;
   box-shadow:
     0 1px 3px #32160796,
     inset 0 0 0 1px #ffd895a6;
   border: 2px solid #960d24;
   border-radius: 50%;
-  font-size: clamp(12px, 19cqw, 19px);
+  font: 750 clamp(12px, 20cqw, 18px)/1 var(--serif);
+  text-shadow: 0 1px 1px #530913;
 }
 .enlarged {
   width: min(235px, 43dvh, 100%);

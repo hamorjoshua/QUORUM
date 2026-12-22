@@ -8,7 +8,7 @@ The deck contains 24 Venetians. The game picks one of 16 candidates for you to b
 
 Tap two cards in your hand or drag them onto the ballot. To change a nomination, tap a played card, drag it back, or drop a replacement on its spot. **Undo** removes the latest nomination first, even if you started on the right.
 
-Hold a card to read it up close, or press **I** with the card focused. Tap a councillor to inspect their preference and any vote they owe. A red seal marks a favor. When both nominees are out, each councillor shows their projected vote and the reason.
+Hold a card to read it up close, or press **I** with the card focused. Everyone in a deal has a different initial. A red seal on a councillor shows the initial of the person they owe a vote. For example, a **V** on Sofia means she owes Vittore. Tap the councillor to see the full name. When both nominees are out, each councillor shows their projected vote and the reason. The seal disappears once the person owed a vote joins the council.
 
 Select **Hold ballot** to commit. The longest-serving councillor votes before retiring. The winner takes that seat and must back the rival they defeated whenever that rival runs again. A favor overrides an ordinary preference.
 
@@ -23,7 +23,9 @@ A councillor abstains when their preference cannot separate the candidates. The 
 
 Choose a portrait and confirm to back someone new. **Random draw** picks a different candidate. **New hand** keeps your current candidate and changes both the hand and the starting council. **Retry** repeats the exact deal. Closing the picker leaves your game intact.
 
-The deal, completed ballots and unfinished selections save locally on the device. Existing saves keep their original hand, including early games that always backed Elena. Resuming a ballot in progress skips the deal. The system’s reduced motion setting skips the card animations.
+A gold crown marks every candidate you’ve successfully backed for Doge. The picker shows how many of the 16 you’ve elected. Tap your candidate’s portrait to see the date of your first win. Undo, retry and new games keep your crowns.
+
+The deal, completed ballots, unfinished selections and crowns save locally on the device. Existing saves keep their original hands, even when a character’s name has changed. A victory still saved from an earlier version earns a crown without a date. Resuming a ballot in progress skips the deal. The system’s reduced motion setting skips the card animations.
 
 ## Candidate difficulty
 
@@ -33,9 +35,9 @@ Each candidate has 32 distinct hands in the same difficulty band. Every hand has
 
 | Difficulty | Candidates | Winning routes allowed per deal |
 | --- | --- | ---: |
-| Easy | Beatrice, Sofia, Aldo, Paolo | 450–900 |
+| Easy | Beatrice, Sofia, Yusuf, Paolo | 450–900 |
 | Standard | Elena, Agnese, Giulia, Irene | 225–449 |
-| Hard | Lorenzo, Lucia, Marta, Tomaso | 113–224 |
+| Hard | Lorenzo, Flavia, Hanna, Tomaso | 113–224 |
 | Expert | Marco, Vittore, Nico, Ruggero | 45–112 |
 
 ## Run locally
@@ -61,7 +63,7 @@ Open the preview URL on localhost. After the first online load and service worke
 
 - `src/engine/` resolves votes and replays the five pairings without browser APIs. The tests verify all 1,382,400 nomination sequences across 512 deals and check two routes to identical councils with opposite outcomes.
 - `npm run deals` regenerates `src/engine/catalog.ts` offline. It records the seed and exact win count of each verified deal. The app only needs to shuffle the cards for the chosen seed. The order of the two card lists and the shuffle algorithm determine the meaning of saved seeds.
-- `src/ui/` renders the board and ledger and stores the choices in `quorum:play:v1`. Keep this key separate from other games on the same origin. Version it when the save format or deal changes incompatibly.
+- `src/ui/` renders the board and ledger. It stores the current game in `quorum:play:v1` and first wins by candidate in `quorum:wins:v1`. Keep both keys separate from other games on the same origin.
 - `src/frame/` uses the shared Vite PWA code from LANDFALL and CINDER. It handles safe areas, standalone sizing, build-specific offline caches and the update prompt. App names and colors live in `vite.config.ts`.
 - `public/icon-512.png` is the master icon. The asset script generates the Apple touch, browser and maskable icons and 28 iPhone launch images. The build verifies the manifest links, images and cached assets. DM Sans and Fraunces ship locally with their licenses.
 
