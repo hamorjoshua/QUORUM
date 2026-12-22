@@ -10,9 +10,9 @@ Tap two cards in your hand or drag them onto the ballot. To change a nomination,
 
 Every card shows age at the top left, trade under the name and a district symbol at the bottom right of the portrait. The anchor stands for Harbor, the tower for Arsenal and the dome for Cathedral. Hold a card or press **I** with the card focused to see the full district name. **Help** also shows all three symbols together.
 
-On the council, the gold band shows each councillor’s usual preference. Tap a councillor to see how many current seats share their trade and district.
+The band at the foot of a card shows the usual voting preference. District colors appear only on the symbols. Tap a councillor to see how many current seats share their trade and district.
 
-With two nominees on the ballot, a separate strip shows each projected vote. Tap a councillor to compare the nominees side by side using that voter’s preference. This also works on the final ballot.
+With two nominees on the ballot, a separate strip below each councillor names the person they would vote for or says **Abstains**. Tap a councillor to compare the nominees side by side using that voter’s preference. This also works on the final ballot.
 
 Everyone in a deal has a different initial. A red seal on a councillor shows the initial of the person they owe a vote. For example, a **V** on Sofia means she owes Vittore. When he runs, a line through Sofia’s usual preference shows that the favor decides her vote. The seal disappears if Vittore joins the council.
 

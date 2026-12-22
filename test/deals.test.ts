@@ -37,10 +37,12 @@ test('each district has a distinct symbol on the portrait in every card view', (
     for (const card of [
       contender(person, false, 0),
       contender(person, true, 0),
-      councillor(person, undefined, undefined, 0, false),
+      councillor(person, undefined, undefined, false),
       finalist(person, true),
+      finalist(person, false),
     ]) {
       assert.ok(card.includes(picture))
+      assert.ok(card.includes(`class="age">${person.age}</span>`))
       assert.ok(card.includes(`class="trade">${person.trade}</span>`))
       assert.ok(card.includes(`from the ${person.district}.`))
     }
@@ -51,11 +53,18 @@ test('each district has a distinct symbol on the portrait in every card view', (
   assert.equal(icons.size, 3)
 })
 
+test('the same printed card moves from the hand to the ballot', () => {
+  for (const person of candidates) {
+    const face = (played: boolean) => contender(person, played, 0).replace(/^<button[^>]*>/, '')
+    assert.equal(face(true), face(false))
+  }
+})
+
 test('the seal identifies who is owed a vote, including during a different ballot', () => {
   const sofia = candidates.find((p) => p.name === 'Sofia')!
   const seat = { ...sofia, owes: 'Vittore' }
   for (const choice of [undefined, 'Vittore', 'Marco', null]) {
-    const card = councillor(seat, seat.owes, choice, choice ? 1 : 0, true)
+    const card = councillor(seat, seat.owes, choice, true)
     assert.match(card, /class="seal"[^>]*>V<\/span>/)
     assert.match(card, /aria-label="[^"]*Owes Vittore a vote/)
     assert.equal(card.includes('Favor owed'), choice === 'Vittore')
@@ -67,7 +76,7 @@ test('the seal identifies who is owed a vote, including during a different ballo
     assert.equal(card.includes('seat repaying'), choice === 'Vittore')
     assert.equal(card.match(/class="vote">([^<]+)</)?.[1], choice === null ? 'Abstains' : choice)
   }
-  assert.doesNotMatch(councillor(seat, undefined, undefined, 0, true), /class="seal"|Owes/)
+  assert.doesNotMatch(councillor(seat, undefined, undefined, true), /class="seal"|Owes/)
 })
 
 test('the ordinary comparison uses the sitting council, even on a favor vote', () => {

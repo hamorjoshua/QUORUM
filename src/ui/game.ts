@@ -46,7 +46,7 @@ function rules() {
 <h3>Read the vote</h3>
 <p>Age is at the top left. The symbol at the bottom right of each portrait shows the district. Inspect any card to read its district name.</p>
 <div class="district-key">${districtKey}</div>
-<p>Trade appears under the name. The gold band on a council card shows the councillor’s usual preference.</p>
+<p>Trade appears under the name. The band at the foot of a card shows the usual voting preference.</p>
 <p>Each councillor adds one seat to their trade and one to their district. Smaller district and rarer trade favor the nominee with fewer matching seats on the current council.</p>
 <p>Home district means a councillor favors their own district. Closest age means the nominee nearest their own age.</p>
 <p>Tap a councillor to count seats in their trade and district. Choose two nominees to see the votes below each preference, then tap a councillor to compare the nominees. Anyone with no preference abstains. The older nominee wins a tie.</p>
@@ -124,7 +124,7 @@ function councilGroups(retiring: number, staying: number, voting: boolean) {
     <span class="tenure staying" style="grid-column:span ${staying}">${staying === 1 ? 'Final voter' : 'Final voters'}</span>`
 }
 
-function council({ seats, pool, result, sides, final, ballots }: Board) {
+function council({ seats, pool, result, final, ballots }: Board) {
   const heading = final ? 'Final votes' : result ? 'Projected votes' : 'The council'
   const retiring = seats.length - ballots.length
   const groups = councilGroups(retiring, ballots.length, !!result)
@@ -132,8 +132,7 @@ function council({ seats, pool, result, sides, final, ballots }: Board) {
     <div class="seats">${seats
       .map((s, i) => {
         const debt = pool.some((p) => p.name === s.owes) ? s.owes : undefined
-        const choice = result?.votes[i]
-        return councillor(s, debt, choice, choice ? sides.indexOf(choice) + 1 : 0, i >= retiring)
+        return councillor(s, debt, result?.votes[i], i >= retiring)
       })
       .join('')}${groups}</div>`
 }
