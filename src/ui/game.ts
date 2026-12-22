@@ -16,8 +16,13 @@ import { contender, councillor, detail, finalist, portrait, preference } from '.
 import { nominate, slots, type Side } from './hand.ts'
 import { capture, moveCards, handleCards, liftCard } from './motion.ts'
 import { dealFor, load, newGame, save } from './session.ts'
+import { loadWins, recordWin } from './wins.ts'
 
 let state = load()
+const wins = loadWins()
+const crown = `<span class="crown" aria-hidden="true"><svg viewBox="0 0 24 24">
+  <path d="M2 6l5.6 4.3L12 3l4.4 7.3L22 6l-2.5 10h-15zM5 18h14v2H5z"/>
+</svg></span>`
 const el = (selector: string) => document.querySelector<HTMLElement>(selector)!
 const dialog = document.querySelector('dialog')!
 
@@ -33,11 +38,13 @@ function rules() {
 <h3>Hold the ballot</h3>
 <p>The leftmost councillor votes, then retires. The winner joins on the right. The loser returns to your hand.</p>
 <h3>Watch the seals</h3>
-<p>A red seal marks a favor. The winner must back the person they defeated whenever they run again, even against ${state.candidate}. Once both are seated, that debt no longer matters.</p>
+<p>The letter on a red seal is the initial of the person owed a vote. Everyone in the deal has a different initial. Tap the councillor to see the full name.</p>
+<p>The winner must back the person they defeated whenever they run again, even against ${state.candidate}. Once both are seated, the seal disappears.</p>
 <p>More favors and Fewer favors count how many sitting councillors owe each nominee a vote. The councillor’s own debt always comes first.</p>
 <h3>Difficulty</h3>
 <p>Each candidate has 32 hands at the same difficulty. Harder candidates have fewer ways to win. Tap your candidate’s portrait to see the count for this hand.</p>
 <h3>Play again</h3>
+<p>A gold crown marks each candidate you’ve elected Doge on this device. You keep the crown even if you undo the last ballot. Tap the circular arrow to see who you’ve elected.</p>
 <p>Progress saves on this device. Undo lets you try another route. Retry repeats this deal. New hand changes the cards and council for ${state.candidate}. Random draw picks a different candidate.</p>`
 }
 
@@ -70,6 +77,11 @@ function table() {
 
 type Board = ReturnType<typeof table>
 
+function candidatePortrait(person: Board['patron']) {
+  if (!wins.has(person.name)) return portrait(person)
+  return `<span class="elected">${portrait(person)}${crown}<span class="sr-only">Previously elected. </span></span>`
+}
+
 function top({ patron, ballots, final }: Board) {
   const number = ballots.length + 1
   const dots = Array.from(
@@ -81,7 +93,7 @@ function top({ patron, ballots, final }: Board) {
     : `Elect ${patron.name}<span class="context"> as Doge</span>`
   const grade = difficulty(patron.name)
   return `<button data-inspect="${patron.name}" class="patron" aria-haspopup="dialog">
-    ${portrait(patron)}<span><span class="objective">${goal} <span class="grade">${grade}<span class="sr-only"> difficulty</span></span></span>
+    ${candidatePortrait(patron)}<span><span class="objective">${goal} <span class="grade">${grade}<span class="sr-only"> difficulty</span></span></span>
     <span class="goal">${patron.trade} · ${patron.district} · ${patron.age}</span></span></button>
     <div class="progress"><span class="label">Ballot ${number} of 6</span><div aria-hidden="true">${dots}</div></div>`
 }
@@ -167,10 +179,10 @@ function hand({ patron, pool, ballots, final }: Board) {
 }
 
 function render(action: string) {
-  // Persist the draw even if the player leaves before the first nomination.
-  el('#temporary').hidden = save(state)
   const from = capture()
   const view = table()
+  const recorded = recordWin(wins, view, action === 'vote' ? Date.now() : null)
+  el('#temporary').hidden = save(state) && recorded
   el('#top').innerHTML = top(view)
   el('#board').innerHTML = council(view)
   el('#bottom').innerHTML = ballot(view) + hand(view)
@@ -188,11 +200,20 @@ function open(title: string, content: string) {
 function difficultyNotes(name: CandidateName) {
   const hands = catalog[name]
   const index = hands.findIndex(([seed]) => seed === state.seed)
-  const wins = hands[index]![1]
-  return [
+  const winningRoutes = hands[index]![1]
+  const notes = [
     `<strong>${difficulty(name)} · Hand ${index + 1} of ${hands.length}</strong>`,
-    `From this opening hand, ${wins} of ${totalRoutes.toLocaleString('en-US')} possible nomination sequences elect ${name}.`,
+    `From this opening hand, ${winningRoutes} of ${totalRoutes.toLocaleString('en-US')} possible nomination sequences elect ${name}.`,
   ]
+  const first = wins.get(name)
+  if (first !== undefined) {
+    const caption =
+      first === null
+        ? `You’ve elected ${name} before.`
+        : `First win · ${new Date(first).toLocaleDateString(undefined, { dateStyle: 'medium' })}`
+    notes.push(`<span class="win-count">${crown}${caption}</span>`)
+  }
+  return notes
 }
 
 function inspect(name: string) {
@@ -241,15 +262,16 @@ function chooseCandidate() {
     const people = candidates.filter((p) => difficulty(p.name) === tier)
     const choices = people.map(
       (p) => `<label>
-      <input type="radio" name="candidate" value="${p.name}" aria-label="${p.name}, ${tier}" ${p.name === state.candidate ? 'checked' : ''}>
-      ${portrait(p)}<strong>${p.name}</strong></label>`,
+      <input type="radio" name="candidate" value="${p.name}" aria-label="${p.name}, ${tier}${wins.has(p.name) ? ', previously elected' : ''}" ${p.name === state.candidate ? 'checked' : ''}>
+      ${candidatePortrait(p)}<strong>${p.name}</strong></label>`,
     )
     return `<h3>${tier}<span aria-hidden="true">${'✦'.repeat(i + 1)}</span></h3>${choices.join('')}`
   })
   const played = state.history.length || state.selection.length
   open(
     'Choose a candidate',
-    `<div class="roster" role="radiogroup" aria-label="Candidates by difficulty">${rows.join('')}</div>
+    `<p class="win-count">${crown}${wins.size} of ${candidates.length} elected</p>
+    <div class="roster" role="radiogroup" aria-label="Candidates by difficulty">${rows.join('')}</div>
     ${played ? '<p class="notice">A new deal clears your ballots.</p>' : ''}
     <div class="confirm"><button data-action="reset" ${played ? '' : 'hidden'}>Retry</button>
     <button data-action="new">Random draw</button>

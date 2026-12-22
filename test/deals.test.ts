@@ -4,7 +4,7 @@ import { countRoutes } from '../scripts/routes.ts'
 import { catalog } from '../src/engine/catalog.ts'
 import { band, difficulty, tiers, totalRoutes } from '../src/engine/difficulty.ts'
 import { candidates, councillors, opening } from '../src/engine/index.ts'
-import { portraits } from '../src/ui/cards.ts'
+import { councillor, portraits } from '../src/ui/cards.ts'
 
 test('the 24 portraits cover every card, with four candidates per difficulty', () => {
   const names = [...candidates, ...councillors].map((p) => p.name)
@@ -15,6 +15,19 @@ test('the 24 portraits cover every card, with four candidates per difficulty', (
     assert.equal(candidates.filter((p) => difficulty(p.name) === tier).length, 4)
   }
   assert.equal(totalRoutes, 2700)
+})
+
+test('the seal identifies who is owed a vote, including during a different ballot', () => {
+  const sofia = candidates.find((p) => p.name === 'Sofia')!
+  const seat = { ...sofia, owes: 'Vittore' }
+  for (const choice of [undefined, 'Vittore', 'Marco', null]) {
+    const card = councillor(seat, seat.owes, choice, choice ? 1 : 0)
+    assert.match(card, /class="seal"[^>]*>V<\/span>/)
+    assert.match(card, /aria-label="[^"]*Owes Vittore a vote/)
+    assert.equal(card.includes('Favor owed'), choice === 'Vittore')
+    if (choice === undefined) assert.match(card, /class="caption">Younger</)
+  }
+  assert.doesNotMatch(councillor(seat, undefined, undefined, 0), /class="seal"|Owes/)
 })
 
 for (const { name } of candidates) {
@@ -32,6 +45,7 @@ for (const { name } of candidates) {
       assert.equal(pool.length, 6)
       assert.equal(seats.length, 5)
       assert.equal(new Set([name, ...others]).size, 12, context)
+      assert.equal(new Set([name, ...others].map((n) => n[0]!.toUpperCase())).size, 12, context)
       councils.add(seats.map((p) => p.name).join(','))
       others.forEach((n) => encountered.add(n))
       hands.add(

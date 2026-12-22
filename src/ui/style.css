@@ -193,6 +193,7 @@ button:not(.piece):enabled:active {
   position: absolute;
   width: 1px;
   height: 1px;
+  overflow: hidden;
   clip-path: inset(50%);
 }
 @container (max-width: 479px) {
@@ -402,6 +403,48 @@ dialog:has(.enlarged) button {
   font: 610 1.18rem/1.2 var(--serif);
   color: var(--gold);
 }
+.win-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 7px;
+  color: var(--wine);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.notes .win-count {
+  color: var(--gold);
+}
+.crown {
+  display: grid;
+  place-items: center;
+  width: clamp(17px, 2.55dvh, 22px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffe6a7;
+  background: linear-gradient(#fff0b8, #e3a338);
+  color: #612014;
+  box-shadow:
+    0 0 0 1px #86541e,
+    0 1px 3px #351a0d66;
+  pointer-events: none;
+}
+.crown svg {
+  width: 85%;
+  height: 85%;
+  fill: currentColor;
+  stroke: none;
+}
+.elected {
+  position: relative;
+  display: block;
+}
+.elected .crown {
+  position: absolute;
+  bottom: -1px;
+  left: -4px;
+}
 dialog:has(.roster) {
   width: 420px;
   padding: 9px clamp(11px, 4vw, 19px) 17px;
@@ -496,6 +539,12 @@ dialog:has(.roster) .line button:focus-visible {
   box-shadow:
     0 0 0 1.5px var(--brass),
     0 2px 3px #37211344;
+}
+.roster .elected {
+  max-width: 80%;
+}
+.roster .elected .portrait {
+  max-width: 100%;
 }
 .roster strong {
   font: 590 clamp(0.86rem, 3.9vw, 1.06rem)/1.1 var(--serif);

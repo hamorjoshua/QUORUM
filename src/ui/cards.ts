@@ -8,23 +8,23 @@ export const portraits = [
   'Agnese',
   'Vittore',
   'Sofia',
-  'Pietro',
+  'Quirino',
   'Daria',
-  'Silvio',
-  'Bianca',
-  'Matteo',
+  'Ugo',
+  'Orsola',
+  'Jacopo',
   'Elena',
   'Nico',
-  'Lucia',
-  'Aldo',
-  'Marta',
+  'Flavia',
+  'Yusuf',
+  'Hanna',
   'Tomaso',
   'Giulia',
   'Ruggero',
   'Irene',
   'Paolo',
-  'Livia',
-  'Bruno',
+  'Zita',
+  'Karlo',
   'Chiara',
 ]
 
@@ -102,13 +102,14 @@ export function councillor(
       : p.favors === 'Closest age'
         ? `Near ${p.age}`
         : p.favors
-  const caption = voting ? choice || 'Abstains' : debt ? 'Owes ' + debt : rule
+  const caption = voting ? choice || 'Abstains' : rule
   const reason = voting ? (debt && debt === choice ? 'Favor owed' : rule) : undefined
   const owes = debt ? `Owes ${debt} a vote. ` : ''
+  const seal = debt ? `<span class="seal" aria-hidden="true">${debt[0]!.toUpperCase()}</span>` : ''
   const label = voting ? `${choice ? 'Votes for ' + choice : 'Abstains'}. ` : ''
   return `<button class="piece seat" data-person="${p.name}" data-inspect="${p.name}" data-vote="${side}"
     aria-label="${about(p)}. ${label}${owes}Favors ${preference(p)}. Inspect card." aria-haspopup="dialog">
-    ${face(p, caption, reason)}${debt && (!voting || debt === choice) ? '<span class="seal" aria-hidden="true">✦</span>' : ''}
+    ${face(p, caption, reason)}${seal}
   </button>`
 }
 

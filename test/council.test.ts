@@ -6,7 +6,7 @@ import { candidates, preview, replay, vote, type Pair, type Seat } from '../src/
 test('the senior member votes before retiring and a favor overrides preference on a later ballot', () => {
   const { seats, pool, ballots } = replay([['Vittore', 'Sofia']], 'Elena')
   assert.equal(ballots[0]!.votes[0], 'Vittore')
-  assert.equal(ballots[0]!.retiring.name, 'Pietro')
+  assert.equal(ballots[0]!.retiring.name, 'Quirino')
   assert.equal(seats[4]!.name, 'Sofia')
   assert.equal(seats[4]!.owes, 'Vittore')
   assert.equal(preview(seats, pool, ['Vittore', 'Agnese']).votes[4], 'Vittore')

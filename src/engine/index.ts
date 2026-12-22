@@ -25,19 +25,19 @@ export type Pair = readonly [string, string]
 
 // Keep both lists in order. Saved deals use their positions.
 export const councillors: readonly Seat[] = [
-  { name: 'Pietro', age: 67, trade: 'Judge', district: 'Cathedral', favors: 'Older' },
+  { name: 'Quirino', age: 67, trade: 'Judge', district: 'Cathedral', favors: 'Older' },
   { name: 'Daria', age: 46, trade: 'Merchant', district: 'Arsenal', favors: 'Judges' },
-  { name: 'Silvio', age: 61, trade: 'Captain', district: 'Harbor', favors: 'Younger' },
+  { name: 'Ugo', age: 61, trade: 'Captain', district: 'Harbor', favors: 'Younger' },
   {
-    name: 'Bianca',
+    name: 'Orsola',
     age: 55,
     trade: 'Physician',
     district: 'Cathedral',
     favors: 'Smaller district',
   },
-  { name: 'Matteo', age: 43, trade: 'Judge', district: 'Arsenal', favors: 'Merchants' },
-  { name: 'Livia', age: 64, trade: 'Physician', district: 'Cathedral', favors: 'Closest age' },
-  { name: 'Bruno', age: 56, trade: 'Captain', district: 'Harbor', favors: 'Fewer favors' },
+  { name: 'Jacopo', age: 43, trade: 'Judge', district: 'Arsenal', favors: 'Merchants' },
+  { name: 'Zita', age: 64, trade: 'Physician', district: 'Cathedral', favors: 'Closest age' },
+  { name: 'Karlo', age: 56, trade: 'Captain', district: 'Harbor', favors: 'Fewer favors' },
   { name: 'Chiara', age: 42, trade: 'Merchant', district: 'Arsenal', favors: 'Home district' },
 ]
 
@@ -56,9 +56,9 @@ export const candidates = [
   { name: 'Vittore', age: 66, trade: 'Captain', district: 'Arsenal', favors: 'Merchants' },
   { name: 'Sofia', age: 32, trade: 'Merchant', district: 'Cathedral', favors: 'Younger' },
   { name: 'Nico', age: 28, trade: 'Physician', district: 'Harbor', favors: 'Closest age' },
-  { name: 'Lucia', age: 35, trade: 'Captain', district: 'Cathedral', favors: 'Home district' },
-  { name: 'Aldo', age: 48, trade: 'Merchant', district: 'Arsenal', favors: 'More favors' },
-  { name: 'Marta', age: 59, trade: 'Judge', district: 'Harbor', favors: 'Fewer favors' },
+  { name: 'Flavia', age: 35, trade: 'Captain', district: 'Cathedral', favors: 'Home district' },
+  { name: 'Yusuf', age: 48, trade: 'Merchant', district: 'Arsenal', favors: 'More favors' },
+  { name: 'Hanna', age: 59, trade: 'Judge', district: 'Harbor', favors: 'Fewer favors' },
   { name: 'Tomaso', age: 54, trade: 'Captain', district: 'Harbor', favors: 'Older' },
   { name: 'Giulia', age: 44, trade: 'Physician', district: 'Cathedral', favors: 'Closest age' },
   { name: 'Ruggero', age: 69, trade: 'Physician', district: 'Cathedral', favors: 'Fewer favors' },
