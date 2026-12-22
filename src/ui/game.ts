@@ -16,6 +16,7 @@ import {
   contender,
   councillor,
   detail,
+  districtBadge,
   finalist,
   portrait,
   preference,
@@ -35,12 +36,17 @@ const el = (selector: string) => document.querySelector<HTMLElement>(selector)!
 const dialog = document.querySelector('dialog')!
 
 function rules() {
+  const districtKey = (['Harbor', 'Arsenal', 'Cathedral'] as const)
+    .map((district) => `<span>${districtBadge(district)}${district}</span>`)
+    .join('')
   return `<h3>Elect ${state.candidate} as Doge</h3>
 <p>You back one candidate for Doge. Choose a candidate using the circular arrow or let the game pick one at random. As Chancellor, you nominate pairs from your six cards. You never vote. After five appointments, the last contender faces ${state.candidate} on the sixth ballot.</p>
 <h3>Handle the cards</h3>
 <p>Tap two cards or drag them to the ballot. Tap a nominee to take them back. Hold a card to inspect it, or press I when it has keyboard focus. Tap any councillor to see how they vote.</p>
 <h3>Read the vote</h3>
-<p>The number on a card is age. The symbol marks the district. On a council card, look below the name for the trade and district. The gold band shows the councillor’s usual preference.</p>
+<p>Age is at the top left. The symbol at the bottom right of each portrait shows the district. Inspect any card to read its district name.</p>
+<div class="district-key">${districtKey}</div>
+<p>Trade appears under the name. The gold band on a council card shows the councillor’s usual preference.</p>
 <p>Each councillor adds one seat to their trade and one to their district. Smaller district and rarer trade favor the nominee with fewer matching seats on the current council.</p>
 <p>Home district means a councillor favors their own district. Closest age means the nominee nearest their own age.</p>
 <p>Tap a councillor to count seats in their trade and district. Choose two nominees to see the votes below each preference, then tap a councillor to compare the nominees. Anyone with no preference abstains. The older nominee wins a tie.</p>
@@ -102,8 +108,9 @@ function top({ patron, ballots, final }: Board) {
     : `Elect ${patron.name}<span class="context"> as Doge</span>`
   const grade = difficulty(patron.name)
   return `<button data-inspect="${patron.name}" class="patron" aria-haspopup="dialog">
-    ${candidatePortrait(patron)}<span><span class="objective">${goal} <span class="grade">${grade}<span class="sr-only"> difficulty</span></span></span>
-    <span class="goal">${patron.trade} · ${patron.district} · ${patron.age}</span></span></button>
+    <span class="patron-face">${candidatePortrait(patron)}${districtBadge(patron.district)}</span>
+    <span><span class="objective">${goal} <span class="grade">${grade}<span class="sr-only"> difficulty</span></span></span>
+    <span class="goal">${patron.trade}<span class="sr-only"> from ${patron.district}</span> · Age ${patron.age}</span></span></button>
     <div class="progress"><span class="label">Ballot ${number} of 6</span><div aria-hidden="true">${dots}</div></div>`
 }
 

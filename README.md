@@ -8,7 +8,9 @@ The deck contains 24 Venetians. The game picks one of 16 candidates for you to b
 
 Tap two cards in your hand or drag them onto the ballot. To change a nomination, tap a played card, drag it back, or drop a replacement on its spot. **Undo** removes the latest nomination first, even if you started on the right.
 
-Hold a card to read it up close, or press **I** with the card focused. On the council, the number is age. The trade and district appear under the name. The gold band shows the councillor’s usual preference. Tap the card to see how many current seats share that trade and district.
+Every card shows age at the top left, trade under the name and a district symbol at the bottom right of the portrait. The anchor stands for Harbor, the tower for Arsenal and the dome for Cathedral. Hold a card or press **I** with the card focused to see the full district name. **Help** also shows all three symbols together.
+
+On the council, the gold band shows each councillor’s usual preference. Tap a councillor to see how many current seats share their trade and district.
 
 With two nominees on the ballot, a separate strip shows each projected vote. Tap a councillor to compare the nominees side by side using that voter’s preference. This also works on the final ballot.
 
@@ -19,7 +21,7 @@ Select **Hold ballot** to commit. The longest-serving councillor votes before re
 Some preferences depend on the voter or on the rest of the council.
 
 - **Closest age** favors the nominee nearest the councillor’s age. The council card shows the age to match.
-- **Home district** favors a nominee from the councillor’s own district. The council card names the district.
+- **Home district** favors a nominee whose district symbol matches the councillor’s.
 - **More favors** and **Fewer favors** compare how many sitting councillors owe each nominee a vote. Inspect the voter to see both counts. A personal debt still takes priority.
 - **Rarer trade** and **Smaller district** compare how many seats each nominee’s trade or district holds.
 
