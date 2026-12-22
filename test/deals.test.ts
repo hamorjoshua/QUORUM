@@ -4,7 +4,16 @@ import { countRoutes } from '../scripts/routes.ts'
 import { catalog } from '../src/engine/catalog.ts'
 import { band, difficulty, tiers, totalRoutes } from '../src/engine/difficulty.ts'
 import { candidates, councillors, opening } from '../src/engine/index.ts'
-import { councillor, portraits, voteDetail } from '../src/ui/cards.ts'
+import {
+  contender,
+  councillor,
+  detail,
+  districtBadge,
+  finalist,
+  portrait,
+  portraits,
+  voteDetail,
+} from '../src/ui/cards.ts'
 
 test('the 24 portraits cover every card, with four candidates per difficulty', () => {
   const names = [...candidates, ...councillors].map((p) => p.name)
@@ -15,6 +24,31 @@ test('the 24 portraits cover every card, with four candidates per difficulty', (
     assert.equal(candidates.filter((p) => difficulty(p.name) === tier).length, 4)
   }
   assert.equal(totalRoutes, 2700)
+})
+
+test('each district has a distinct symbol on the portrait in every card view', () => {
+  const icons = new Set<string>()
+  for (const person of [...candidates, ...councillors]) {
+    const badge = districtBadge(person.district)
+    const icon = badge.match(/<path d="([^"]+)"/)?.[1]
+    assert.ok(icon)
+    icons.add(icon)
+    const picture = `<span class="picture">${portrait(person)}${badge}</span>`
+    for (const card of [
+      contender(person, false, 0),
+      contender(person, true, 0),
+      councillor(person, undefined, undefined, 0, false),
+      finalist(person, true),
+    ]) {
+      assert.ok(card.includes(picture))
+      assert.ok(card.includes(`class="trade">${person.trade}</span>`))
+      assert.ok(card.includes(`from the ${person.district}.`))
+    }
+    const enlarged = detail(person, person.favors)
+    assert.ok(enlarged.includes(picture))
+    assert.ok(enlarged.includes(`${person.trade} · ${person.district}`))
+  }
+  assert.equal(icons.size, 3)
 })
 
 test('the seal identifies who is owed a vote, including during a different ballot', () => {
@@ -28,7 +62,7 @@ test('the seal identifies who is owed a vote, including during a different ballo
     assert.match(card, /class="caption">Younger</)
     assert.match(card, /class="age">32</)
     assert.match(card, /class="trade">Merchant</)
-    assert.match(card, /Cathedral<\/span>/)
+    assert.match(card, /class="suit Cathedral"/)
     assert.match(card, /Final voter\./)
     assert.equal(card.includes('seat repaying'), choice === 'Vittore')
     assert.equal(card.match(/class="vote">([^<]+)</)?.[1], choice === null ? 'Abstains' : choice)

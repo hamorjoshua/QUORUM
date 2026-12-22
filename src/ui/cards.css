@@ -2,7 +2,8 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   column-gap: clamp(5px, 1.6vw, 9px);
-  max-width: 492px;
+  /* Keep the favor seal clear of the district on short, wide screens. */
+  max-width: clamp(350px, 62cqh, 492px);
   margin: auto;
 }
 .tenure {
@@ -227,41 +228,71 @@
   position: absolute;
   display: grid;
   place-items: center;
-  top: 3.7cqw;
   width: 21cqw;
-  height: 21.5cqw;
+  aspect-ratio: 1;
   background: var(--suit);
   border: 1px solid #f4d38d;
   box-shadow: 0 1px 3px #2a170ba1;
 }
 .suit {
-  right: 3.7cqw;
+  inset: auto 0 0 auto;
   color: #ffe7ab;
-  border-radius: 1px 4cqw 50% 50%;
+  border-radius: 18% 0 0;
 }
 .suit svg {
-  width: 15cqw;
-  height: 15cqw;
-  stroke-width: 1.9;
+  width: 82%;
+  height: 82%;
+  stroke-width: 2;
 }
 .age {
+  top: 3.7cqw;
   left: 3.7cqw;
+  height: 21.5cqw;
   color: var(--ink);
   background: #fff2cf;
   border-radius: 4cqw 0 5cqw 0;
   font: 710 clamp(12px, 13.5cqw, 25px)/1 var(--serif);
 }
-.district::before {
-  content: ' · ';
+.patron-face {
+  position: relative;
+}
+.patron-face .suit {
+  width: max(17px, 43%);
+  right: -3px;
+  bottom: -2px;
+  border-radius: 4px;
+}
+.district-key,
+.district-key > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.district-key {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-block: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.district-key .suit {
+  position: static;
+  width: 21px;
+  border-radius: 4px;
+}
+.card .trade,
+.finalist .trade {
+  font-size: clamp(10px, 10.5cqw, 18px);
+  letter-spacing: -0.01em;
 }
 .seat .front {
   padding: 3.5cqw;
-  gap: 1px;
-  justify-content: normal;
+  gap: 2px;
 }
 .seat .picture {
   flex: 1;
   min-height: 0;
+  max-height: 92cqw;
 }
 .seat .picture .portrait {
   top: 34%;
@@ -276,35 +307,13 @@
   font-size: clamp(11px, 18.4cqw, 19px);
 }
 .seat .trade {
-  color: #583626;
-  font-size: clamp(9px, 15.4cqw, 14px);
+  font-size: clamp(9px, 16.5cqw, 15px);
   line-height: 1.02;
-  font-weight: 560;
+  font-weight: 620;
   letter-spacing: -0.02em;
 }
-.seat .district {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  color: var(--suit);
-  font-weight: 700;
-}
-.seat .district::before {
-  content: none;
-}
 .seat .suit {
-  position: static;
-  background: none;
-  border: none;
-  color: inherit;
-  box-shadow: none;
-}
-.seat .suit,
-.seat .suit svg {
-  height: 1.2em;
-  width: 1.2em;
-  stroke-width: 2;
+  width: 29cqw;
 }
 .seat .caption {
   height: auto;
