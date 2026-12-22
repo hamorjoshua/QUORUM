@@ -4,15 +4,23 @@ import './cards.css'
 import { start } from '../frame/start.ts'
 import {
   candidates,
-  favorsOwed,
   preview,
   replay,
+  seatCount,
   type CandidateName,
   type Pair,
 } from '../engine/index.ts'
 import { catalog } from '../engine/catalog.ts'
 import { difficulty, tiers, totalRoutes } from '../engine/difficulty.ts'
-import { contender, councillor, detail, finalist, portrait, preference } from './cards.ts'
+import {
+  contender,
+  councillor,
+  detail,
+  finalist,
+  portrait,
+  preference,
+  voteDetail,
+} from './cards.ts'
 import { nominate, slots, type Side } from './hand.ts'
 import { capture, moveCards, handleCards, liftCard } from './motion.ts'
 import { dealFor, load, newGame, save } from './session.ts'
@@ -32,14 +40,15 @@ function rules() {
 <h3>Handle the cards</h3>
 <p>Tap two cards or drag them to the ballot. Tap a nominee to take them back. Hold a card to inspect it, or press I when it has keyboard focus. Tap any councillor to see how they vote.</p>
 <h3>Read the vote</h3>
-<p>The number on a card is age. The shield marks the district. The colored band in your hand shows who that contender favors. Smaller district and rarer trade mean fewer seats on the current council.</p>
+<p>The number on a card is age. The symbol marks the district. On a council card, look below the name for the trade and district. The gold band shows the councillor’s usual preference.</p>
+<p>Each councillor adds one seat to their trade and one to their district. Smaller district and rarer trade favor the nominee with fewer matching seats on the current council.</p>
 <p>Home district means a councillor favors their own district. Closest age means the nominee nearest their own age.</p>
-<p>Choose two nominees to see all five votes. Anyone with no preference abstains. The older nominee wins a tie.</p>
+<p>Tap a councillor to count seats in their trade and district. Choose two nominees to see the votes below each preference, then tap a councillor to compare the nominees. Anyone with no preference abstains. The older nominee wins a tie.</p>
 <h3>Hold the ballot</h3>
-<p>The leftmost councillor votes, then retires. The winner joins on the right. The loser returns to your hand.</p>
+<p>The leftmost councillor votes, then retires. The winner joins on the right. The loser returns to your hand. Only the five people you seat will vote for Doge. The gold label shows who stays for that vote.</p>
 <h3>Watch the seals</h3>
 <p>The letter on a red seal is the initial of the person owed a vote. Everyone in the deal has a different initial. Tap the councillor to see the full name.</p>
-<p>The winner must back the person they defeated whenever they run again, even against ${state.candidate}. Once both are seated, the seal disappears.</p>
+<p>The winner must back the person they defeated whenever they run again, even against ${state.candidate}. A line through a preference means a favor decided this vote. Once both are seated, the seal disappears.</p>
 <p>More favors and Fewer favors count how many sitting councillors owe each nominee a vote. The councillor’s own debt always comes first.</p>
 <h3>Difficulty</h3>
 <p>Each candidate has 32 hands at the same difficulty. Harder candidates have fewer ways to win. Tap your candidate’s portrait to see the count for this hand.</p>
@@ -98,16 +107,28 @@ function top({ patron, ballots, final }: Board) {
     <div class="progress"><span class="label">Ballot ${number} of 6</span><div aria-hidden="true">${dots}</div></div>`
 }
 
-function council({ seats, pool, result, sides, final }: Board) {
+function councilGroups(retiring: number, staying: number, voting: boolean) {
+  if (!retiring) return ''
+  if (!staying)
+    return voting
+      ? ''
+      : '<span class="tenure opening">All five retire before the final ballot</span>'
+  return `<span class="tenure" style="grid-column:span ${retiring}">${retiring === 1 ? 'Retires' : 'Retire in order'}</span>
+    <span class="tenure staying" style="grid-column:span ${staying}">${staying === 1 ? 'Final voter' : 'Final voters'}</span>`
+}
+
+function council({ seats, pool, result, sides, final, ballots }: Board) {
   const heading = final ? 'Final votes' : result ? 'Projected votes' : 'The council'
+  const retiring = seats.length - ballots.length
+  const groups = councilGroups(retiring, ballots.length, !!result)
   return `<div class="line"><h2>${heading}</h2><span>${final ? 'Tap a vote for details' : seats[0]!.name + ' retires next'}</span></div>
     <div class="seats">${seats
       .map((s, i) => {
         const debt = pool.some((p) => p.name === s.owes) ? s.owes : undefined
         const choice = result?.votes[i]
-        return councillor(s, debt, choice, choice ? sides.indexOf(choice) + 1 : 0)
+        return councillor(s, debt, choice, choice ? sides.indexOf(choice) + 1 : 0, i >= retiring)
       })
-      .join('')}</div>`
+      .join('')}${groups}</div>`
 }
 
 function ballot({ patron, sides, pool, result, ballots, final }: Board) {
@@ -216,33 +237,54 @@ function difficultyNotes(name: CandidateName) {
   return notes
 }
 
+function councilNotes(board: Board, index: number) {
+  const { patron, pool, seats, result, final, sides, ballots } = board
+  const seat = seats[index]!
+  const lines = [`Favors ${preference(seat)}.`]
+  const choice = result?.votes[index]
+  const owes = pool.some((x) => x.name === seat.owes) ? seat.owes : undefined
+  if (!final) {
+    const retirement = ballots.length + index + 1
+    const tenure =
+      retirement > seats.length
+        ? 'Stays for the final ballot'
+        : index === 0
+          ? 'Retires after this ballot'
+          : `Retires after ballot ${retirement}`
+    lines.unshift(`<strong>${tenure}</strong>`)
+  }
+  if (owes && owes !== choice) lines.push(`Owes ${owes} a vote, even against ${patron.name}.`)
+  if (!result) {
+    const counts = (['trade', 'district'] as const).map(
+      (field) =>
+        `<span><b>${seat[field]}</b> ${seatCount(seats, field, seat)} of ${seats.length} seats</span>`,
+    )
+    lines.push(`<span class="comparison">${counts.join('')}</span>`)
+    return lines
+  }
+  const comparison = sides.map((side) => {
+    const nominee = side === result.winner.name ? result.winner : result.loser
+    return `<span><b>${nominee.name}</b> ${voteDetail(seat, nominee, seats)}</span>`
+  })
+  lines.push(`<span class="comparison">${comparison.join('')}</span>`)
+  const vote = choice
+    ? `${final ? 'Voted' : 'Would vote'} for ${choice}${choice === owes ? ' to repay a favor' : ''}.`
+    : `${final ? 'Abstained' : 'Abstains'} because both nominees rank equally.`
+  lines.push(`Ballot ${ballots.length + 1} · ${vote}`)
+  return lines
+}
+
 function inspect(name: string) {
-  const { patron, pool, seats, result, final, sides } = table()
+  const board = table()
+  const { patron, pool, seats } = board
   const index = seats.findIndex((s) => s.name === name)
   const seat = seats[index]
   const p = seat ?? pool.find((c) => c.name === name)
-  const choice = result?.votes[index]
-  const owes = seat?.owes && pool.some((x) => x.name === seat.owes) ? seat.owes : undefined
-  const lines = p ? [`Favors ${preference(p)}.`] : difficultyNotes(patron.name)
-  if (owes) lines.push(`Owes ${owes} a vote whenever they run.`)
-  if (seat && result) {
-    if (seat.favors === 'More favors' || seat.favors === 'Fewer favors') {
-      lines.push(
-        sides
-          .map((n) => {
-            const count = favorsOwed(seats, n!)
-            return `${n} is owed ${count} ${count === 1 ? 'vote' : 'votes'}.`
-          })
-          .join(' '),
-      )
-    }
-    lines.push(
-      choice
-        ? `${final ? 'Voted' : 'Would vote'} for ${choice}${choice === owes ? ' to repay a favor' : ''}.`
-        : 'Abstains because both nominees rank equally.',
-    )
-  }
-  if (index === 0 && !final) lines.push('Retires after this ballot.')
+  const lines = seat
+    ? councilNotes(board, index)
+    : p
+      ? [`Favors ${preference(p)}.`]
+      : difficultyNotes(patron.name)
   const source =
     document.querySelector<HTMLElement>(`main [data-person="${name}"]`) ?? el('.patron .portrait')
   open(

@@ -72,6 +72,10 @@ export function favorsOwed(seats: readonly Seat[], nominee: string) {
   return seats.filter((s) => s.owes === nominee).length
 }
 
+export function seatCount(seats: readonly Seat[], field: 'trade' | 'district', nominee: Person) {
+  return seats.filter((s) => s[field] === nominee[field]).length
+}
+
 export function vote(seat: Seat, a: Person, b: Person, seats: readonly Seat[]) {
   if (seat.owes === a.name || seat.owes === b.name) return seat.owes
   function rank(candidate: Person) {
@@ -85,9 +89,9 @@ export function vote(seat: Seat, a: Person, b: Person, seats: readonly Seat[]) {
       case 'Judges':
         return Number(candidate.trade === 'Judge')
       case 'Rarer trade':
-        return -seats.filter((s) => s.trade === candidate.trade).length
+        return -seatCount(seats, 'trade', candidate)
       case 'Smaller district':
-        return -seats.filter((s) => s.district === candidate.district).length
+        return -seatCount(seats, 'district', candidate)
       case 'Closest age':
         return -Math.abs(seat.age - candidate.age)
       case 'Home district':

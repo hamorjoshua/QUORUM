@@ -59,7 +59,8 @@ function slide(card: HTMLElement, from: DOMRect, delay: number, order: number, d
     dy = y - v,
     scale = from.width / to.width
   const height = from.height / to.height
-  if (!deal && Math.hypot(dx, dy) < 1 && Math.abs(scale - 1) < 0.01) return
+  // Revealing a vote changes the height of a councillor, but its top edge stays put.
+  if (!deal && Math.hypot(dx, from.top - to.top) < 1 && Math.abs(scale - 1) < 0.01) return
   const sign = dx > 0 ? -1 : 1
   const duration = deal ? 480 : Math.min(430, 215 + Math.hypot(dx, dy) * 0.56)
   const zIndex = 30 - order

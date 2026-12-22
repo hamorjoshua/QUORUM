@@ -8,9 +8,13 @@ The deck contains 24 Venetians. The game picks one of 16 candidates for you to b
 
 Tap two cards in your hand or drag them onto the ballot. To change a nomination, tap a played card, drag it back, or drop a replacement on its spot. **Undo** removes the latest nomination first, even if you started on the right.
 
-Hold a card to read it up close, or press **I** with the card focused. Everyone in a deal has a different initial. A red seal on a councillor shows the initial of the person they owe a vote. For example, a **V** on Sofia means she owes Vittore. Tap the councillor to see the full name. When both nominees are out, each councillor shows their projected vote and the reason. The seal disappears once the person owed a vote joins the council.
+Hold a card to read it up close, or press **I** with the card focused. On the council, the number is age. The trade and district appear under the name. The gold band shows the councillor’s usual preference. Tap the card to see how many current seats share that trade and district.
 
-Select **Hold ballot** to commit. The longest-serving councillor votes before retiring. The winner takes that seat and must back the rival they defeated whenever that rival runs again. A favor overrides an ordinary preference.
+With two nominees on the ballot, a separate strip shows each projected vote. Tap a councillor to compare the nominees side by side using that voter’s preference. This also works on the final ballot.
+
+Everyone in a deal has a different initial. A red seal on a councillor shows the initial of the person they owe a vote. For example, a **V** on Sofia means she owes Vittore. When he runs, a line through Sofia’s usual preference shows that the favor decides her vote. The seal disappears if Vittore joins the council.
+
+Select **Hold ballot** to commit. The longest-serving councillor votes before retiring. The winner joins on the right and must back the rival they defeated whenever that rival runs again. The **Final voters** label groups the councillors who stay to elect the Doge. All five starting councillors retire before that vote.
 
 Some preferences depend on the voter or on the rest of the council.
 
